@@ -179,7 +179,7 @@ def test_corner_test_image_with_noise():
     """Test corner test image with noise."""
     h, v, xc, yc, dx, dy, phi = 400, 400, 200, 200, 50, 100, 0
     noise = 20
-    image = lbs.image_tools.create_test_image(h, v, xc, yc, dx, dy, phi, noise=noise)
+    image = lbs.image_tools.create_test_image(h, v, xc, yc, dx, dy, phi, noise=noise, rng=0)
     corner_mean, corner_stdev = lbs.corner_background(image)
     assert np.isclose(corner_mean, noise, rtol=0.1)
     assert np.isclose(corner_stdev, np.sqrt(noise), rtol=0.1)
@@ -251,7 +251,7 @@ def test_iso_out_of_range_corner_fraction():
 def test_iso_test_noise_only_image():
     """Test iso test noise only image."""
     noise = 20
-    image = np.random.poisson(noise, size=(400, 400))
+    image = np.random.default_rng(0).poisson(noise, size=(400, 400))
     corner_mean, corner_stdev = lbs.iso_background(image)
     assert np.isclose(corner_mean, noise, rtol=0.1)
     assert np.isclose(corner_stdev, np.sqrt(noise), rtol=0.1)
@@ -261,7 +261,7 @@ def test_iso_test_image_with_noise():
     """Test iso test image with noise."""
     h, v, xc, yc, dx, dy, phi = 400, 400, 200, 200, 50, 100, 0
     noise = 20
-    image = lbs.image_tools.create_test_image(h, v, xc, yc, dx, dy, phi, noise=noise)
+    image = lbs.image_tools.create_test_image(h, v, xc, yc, dx, dy, phi, noise=noise, rng=0)
     corner_mean, corner_stdev = lbs.iso_background(image)
     assert np.isclose(corner_mean, noise, rtol=0.1)
     assert np.isclose(corner_stdev, np.sqrt(noise), rtol=0.1)
@@ -271,7 +271,7 @@ def test_iso_varying_corner_fraction():
     """Test iso varying corner fraction."""
     h, v, xc, yc, dx, dy, phi = 400, 400, 200, 200, 50, 100, 0
     noise = 20
-    image = lbs.image_tools.create_test_image(h, v, xc, yc, dx, dy, phi, noise=noise)
+    image = lbs.image_tools.create_test_image(h, v, xc, yc, dx, dy, phi, noise=noise, rng=0)
     corner_mean, corner_stdev = lbs.iso_background(image, 0.05)
     assert np.isclose(corner_mean, noise, rtol=0.1)
     assert np.isclose(corner_stdev, np.sqrt(noise), rtol=0.1)
@@ -415,7 +415,7 @@ def test_corner_background_zero_fraction_documented():
 
 def test_zero_corner_fraction_subtracts_nothing():
     """Every subtraction routine must leave the image alone when corner_fraction=0."""
-    image = lbs.image_tools.create_test_image(200, 200, 100, 100, 60, 40, 0, noise=10)
+    image = lbs.image_tools.create_test_image(200, 200, 100, 100, 60, 40, 0, noise=10, rng=0)
     expected = image.astype(float)
 
     assert np.array_equal(lbs.subtract_iso_background(image, corner_fraction=0), expected)
@@ -445,7 +445,7 @@ def test_beam_size_zero_corner_fraction_runs_on_noisy_image():
     second moments are dominated by the background, exactly as basic_beam_size()
     warns. This pins the no-raise contract, not the accuracy.
     """
-    image = lbs.image_tools.create_test_image(300, 300, 100, 110, 60, 40, 0, noise=5)
+    image = lbs.image_tools.create_test_image(300, 300, 100, 110, 60, 40, 0, noise=5, rng=0)
 
     result = lbs.beam_size(image, corner_fraction=0)
 

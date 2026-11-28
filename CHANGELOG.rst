@@ -11,6 +11,7 @@ Unreleased
   * drop the unneeded wheel requirement from the build system
   * fix pyrefly errors in the tests with newer matplotlib type stubs
   * explain in the README how to cite a specific version through Zenodo
+  * seed the random noise in the tests so every run gives the same result
 
 2.5.0 (2026-07-28)
 ------------------

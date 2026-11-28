@@ -327,7 +327,7 @@ def test_invalid_phi():
 
 def test_noise_addition():
     """Test noise addition."""
-    img = create_test_image(10, 10, 5, 5, 5, 5, 0, noise=10)
+    img = create_test_image(10, 10, 5, 5, 5, 5, 0, noise=10, rng=0)
     without_noise = create_test_image(10, 10, 5, 5, 5, 5, 0, noise=0)
     assert not np.array_equal(img, without_noise), "Noise not added properly"
 
@@ -370,7 +370,7 @@ def test_invalid_ntype_rejected_even_without_noise():
 @pytest.mark.parametrize("ntype", NOISE_TYPES)
 def test_every_documented_ntype_actually_adds_noise(ntype):
     """Each name in NOISE_TYPES must be accepted and must perturb the image."""
-    noisy = create_test_image(40, 40, 20, 20, 10, 10, 0, noise=10, ntype=ntype)
+    noisy = create_test_image(40, 40, 20, 20, 10, 10, 0, noise=10, ntype=ntype, rng=0)
     clean = create_test_image(40, 40, 20, 20, 10, 10, 0, noise=0)
     assert not np.array_equal(noisy, clean), "ntype=%s added no noise" % ntype
 

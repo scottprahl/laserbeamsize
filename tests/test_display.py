@@ -114,7 +114,7 @@ def test_plot_image_analysis_uses_minor_axis_data_for_minor_plot(monkeypatch):
 
 def test_plot_image_analysis_completes_without_error():
     """plot_image_analysis should run without exception for a standard beam."""
-    image = lbs.image_tools.create_test_image(200, 200, 100, 100, 60, 40, 0, noise=5)
+    image = lbs.image_tools.create_test_image(200, 200, 100, 100, 60, 40, 0, noise=5, rng=0)
     plt.figure()
     lbs.plot_image_analysis(image)
     plt.close("all")

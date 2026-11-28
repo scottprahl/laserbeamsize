@@ -10,7 +10,7 @@ interactive = False
 def run_test(h, v, xc, yc, dx, dy, phi, noise=0, ntype="poisson", max_value=255, tol=0.05):
     """Helper for run test."""
     test_img = lbs.image_tools.create_test_image(
-        h, v, xc, yc, dx, dy, phi, noise=noise, ntype=ntype, max_value=max_value
+        h, v, xc, yc, dx, dy, phi, noise=noise, ntype=ntype, max_value=max_value, rng=0
     )
 
     result_xc, result_yc, result_dx, result_dy, result_phi = lbs.beam_size(test_img, iso_noise=True)
