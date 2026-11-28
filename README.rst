@@ -1,36 +1,36 @@
-.. |pypi| image:: https://img.shields.io/pypi/v/laserbeamsize?color=68CA66
+.. |test-badge| image:: https://github.com/scottprahl/laserbeamsize/actions/workflows/test.yaml/badge.svg
+   :target: https://github.com/scottprahl/laserbeamsize/actions/workflows/test.yaml
+   :alt: Testing
+
+.. |pypi-badge| image:: https://img.shields.io/pypi/v/laserbeamsize?color=4c1
    :target: https://pypi.org/project/laserbeamsize/
    :alt: PyPI
 
-.. |github| image:: https://img.shields.io/github/v/tag/scottprahl/laserbeamsize?label=github&color=68CA66
-   :target: https://github.com/scottprahl/laserbeamsize
-   :alt: GitHub
-
-.. |conda| image:: https://img.shields.io/conda/vn/conda-forge/laserbeamsize?label=conda&color=68CA66
+.. |conda-badge| image:: https://img.shields.io/conda/vn/conda-forge/laserbeamsize?label=conda&color=4c1
    :target: https://github.com/conda-forge/laserbeamsize-feedstock
    :alt: Conda
 
-.. |doi| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.8346799.svg
-   :target: https://doi.org/10.5281/zenodo.8346799
-   :alt: DOI
+.. |pyversions-badge| image:: https://img.shields.io/pypi/pyversions/laserbeamsize?color=4c1
+   :target: https://pypi.org/project/laserbeamsize/
+   :alt: Python versions
 
-.. |license| image:: https://img.shields.io/badge/license-MIT-68CA66
-   :target: https://github.com/scottprahl/laserbeamsize/blob/main/LICENSE.txt
-   :alt: License
-
-.. |test| image:: https://github.com/scottprahl/laserbeamsize/actions/workflows/test.yaml/badge.svg
-   :target: https://github.com/scottprahl/laserbeamsize/actions/workflows/test.yaml
-   :alt: Tests
-
-.. |docs| image:: https://readthedocs.org/projects/laserbeamsize/badge?color=68CA66
-   :target: https://laserbeamsize.readthedocs.io
-   :alt: Documentation
-
-.. |downloads| image:: https://img.shields.io/pypi/dm/laserbeamsize?color=68CA66
+.. |downloads-badge| image:: https://img.shields.io/pypi/dm/laserbeamsize?color=4c1
    :target: https://pypi.org/project/laserbeamsize/
    :alt: Downloads
 
-.. |lite| image:: https://img.shields.io/badge/try-JupyterLite-68CA66.svg
+.. |readthedocs-badge| image:: https://readthedocs.org/projects/laserbeamsize/badge
+   :target: https://laserbeamsize.readthedocs.io
+   :alt: Docs
+
+.. |doi-badge| image:: https://img.shields.io/badge/DOI-10.5281%2Fzenodo.8346799-4c1
+   :target: https://doi.org/10.5281/zenodo.8346799
+   :alt: DOI
+
+.. |license-badge| image:: https://img.shields.io/github/license/scottprahl/laserbeamsize?color=4c1
+   :target: https://github.com/scottprahl/laserbeamsize/blob/main/LICENSE.txt
+   :alt: License
+
+.. |lite-badge| image:: https://img.shields.io/badge/try-JupyterLite-4c1.svg
    :target: https://scottprahl.github.io/laserbeamsize/
    :alt: Try JupyterLite
 
@@ -38,11 +38,12 @@
 laserbeamsize
 =============
 
-|pypi| |github| |conda| |doi|
-
-|license| |test| |docs| |downloads|
-
-|lite|
+=================  =====================================================================
+**Testing**        |test-badge|
+**Package**        |pypi-badge| |conda-badge| |pyversions-badge| |downloads-badge|
+**Documentation**  |readthedocs-badge| |doi-badge| |license-badge|
+**Explore**        |lite-badge|
+=================  =====================================================================
 
 ``laserbeamsize`` is a Python library for fast and reliable calculation of laser beam sizes from images.  
 It implements the ISO 11146 variance method with enhancements that reduce sensitivity to background offset, noise, and nonideal beam profiles.
@@ -83,7 +84,7 @@ Or with ``conda``::
 
 You can also run the library immediately in the browser using JupyterLite:
 
-|lite|
+|lite-badge|
 
 
 Quick Start: Determining Beam Size
