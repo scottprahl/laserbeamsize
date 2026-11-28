@@ -17,7 +17,7 @@ version = {attr = "laserbeamsize.__version__"}
 name = "laserbeamsize"
 description = "ISO 11146 Calculation of Laser Beam Center, Diameter, and M²"
 readme = "README.rst"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 keywords = [
     "variance",
     "gaussian",
@@ -46,11 +46,11 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Physics",
 ]
 authors = [{name = "Scott Prahl", email = "scott.prahl@oit.edu"}]
@@ -161,7 +161,7 @@ exclude_also = [
 ]
 
 [tool.pyrefly]
-python-version = "3.10"
+python-version = "3.11"
 project-includes = ["laserbeamsize", "tests"]
 
 [tool.pylint.messages_control]
@@ -181,4 +181,4 @@ disable = [
 
 [tool.black]
 line-length = 120
-target-version = ["py310"]
+target-version = ["py311"]

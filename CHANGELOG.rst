@@ -1,6 +1,16 @@
 Changelog
 =========
 
+Unreleased
+----------
+  * require Python 3.11 or newer; drop support for Python 3.10
+  * add support for Python 3.15 and test against 3.11 and 3.15 in CI
+  * add a CI coverage job that enforces 99% branch coverage and publishes a
+    coverage badge to the README
+  * arrange the README badges in labeled rows and give them a uniform color
+  * drop the unneeded wheel requirement from the build system
+  * fix pyrefly errors in the tests with newer matplotlib type stubs
+
 2.5.0 (2026-07-28)
 ------------------
   * ship a py.typed marker so type checkers use the inline annotations
