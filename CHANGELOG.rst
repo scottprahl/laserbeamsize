@@ -10,6 +10,7 @@ Unreleased
   * arrange the README badges in labeled rows and give them a uniform color
   * drop the unneeded wheel requirement from the build system
   * fix pyrefly errors in the tests with newer matplotlib type stubs
+  * explain in the README how to cite a specific version through Zenodo
 
 2.5.0 (2026-07-28)
 ------------------

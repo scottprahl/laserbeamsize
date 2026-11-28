@@ -250,6 +250,10 @@ If you use ``laserbeamsize`` in academic, instructional, or applied technical wo
 
 Prahl, S. (2026). *laserbeamsize: ISO 11146 Calculation of Laser Beam Center, Diameter, and M²* (Version 2.5.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.8346799
 
+The DOI 10.5281/zenodo.8346799 always resolves to the latest release.
+To cite the exact version you used, open that DOI on Zenodo, select your version
+from the **Versions** list, and cite the version-specific DOI shown on its page.
+
 BibTeX
 ^^^^^^
 
