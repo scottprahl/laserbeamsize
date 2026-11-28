@@ -145,6 +145,21 @@ testpaths = ["tests"]
 addopts = "--strict-markers --strict-config"
 markers = ["notebooks"]
 
+[tool.coverage.run]
+source = ["laserbeamsize"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+# Branch coverage is at 99%; hold it there.  Never lower this to make a run
+# pass; add the test the new code needs instead.
+fail_under = 99
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
+
 [tool.pyrefly]
 python-version = "3.10"
 project-includes = ["laserbeamsize", "tests"]

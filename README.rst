@@ -2,6 +2,10 @@
    :target: https://github.com/scottprahl/laserbeamsize/actions/workflows/test.yaml
    :alt: Testing
 
+.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/laserbeamsize/badges/coverage.json
+   :target: https://github.com/scottprahl/laserbeamsize/actions/workflows/test.yaml
+   :alt: Coverage
+
 .. |pypi-badge| image:: https://img.shields.io/pypi/v/laserbeamsize?color=4c1
    :target: https://pypi.org/project/laserbeamsize/
    :alt: PyPI
@@ -39,7 +43,7 @@ laserbeamsize
 =============
 
 =================  =====================================================================
-**Testing**        |test-badge|
+**Testing**        |test-badge| |coverage-badge|
 **Package**        |pypi-badge| |conda-badge| |pyversions-badge| |downloads-badge|
 **Documentation**  |readthedocs-badge| |doi-badge| |license-badge|
 **Explore**        |lite-badge|

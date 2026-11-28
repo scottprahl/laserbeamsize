@@ -89,7 +89,11 @@ test:
 
 .PHONY: coverage
 coverage:
-	$(RUN) pytest $(PYTEST_OPTS) --cov=$(PACKAGE) --cov-report=term-missing tests --ignore=tests/test_all_notebooks.py
+	@$(RM) .coverage
+	$(RUN) pytest $(PYTEST_OPTS) --cov --cov-report= --cov-fail-under=0 tests --ignore=tests/test_all_notebooks.py
+	@$(RUN) coverage report
+	@$(RUN) coverage html
+	@echo "HTML report in htmlcov/index.html"
 
 .PHONY: note-test
 note-test:
@@ -254,6 +258,7 @@ clean: lite-clean
 	@find . -name '.ipynb_checkpoints' -type d -prune -exec $(RMR) {} +
 	@find . -name '.pytest_cache' -type d -prune -exec $(RMR) {} +
 	@$(RM) .coverage
+	@$(RMR) htmlcov
 	@$(RMR) .ruff_cache
 	@$(RMR) docs/api
 	@$(RMR) docs/_build
