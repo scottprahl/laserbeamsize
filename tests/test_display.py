@@ -314,3 +314,23 @@ def test_set_zero_to_lightgray_handles_zero_at_top_of_range():
     """set_zero_to_lightgray must not raise when zero is the top of the data range."""
     cmap = disp.set_zero_to_lightgray("viridis", -1.0, 0.0)
     assert np.allclose(np.asarray(cmap.colors)[-1], [0.827, 0.827, 0.827, 1.0])
+
+
+def test_plot_image_with_beam_overlay_uses_explicit_limits_and_no_title():
+    """Explicit vmin/vmax are passed through, and a missing title leaves the axes untitled."""
+    image = np.arange(25, dtype=float).reshape(5, 5)
+    im = disp._plot_image_with_beam_overlay(image, 2, 2, 2, 1, 0, 3, 1, "px", "viridis", vmin=1, vmax=20)
+    assert im.get_clim() == (1, 20)
+    assert plt.gca().get_title() == ""
+
+
+def test_plot_image_montage_keeps_ticks_when_crop_is_not_a_list(monkeypatch):
+    """Inner montage panels drop their labels but keep their ticks unless crop is a list."""
+    monkeypatch.setattr(disp, "plot_image_and_fit", lambda *_args, **_kwargs: (1, 2, 4, 2, 0))
+    images = [np.ones((4, 4)) for _ in range(3)]
+
+    lbs.plot_image_montage(images, cols=2, crop=True)
+
+    axes = plt.gcf().axes
+    assert len(axes[1].get_yticks()) > 0  # second column keeps y ticks
+    assert len(axes[0].get_xticks()) > 0  # first row keeps x ticks

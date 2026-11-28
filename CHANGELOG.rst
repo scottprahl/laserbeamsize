@@ -5,7 +5,7 @@ Unreleased
 ----------
   * require Python 3.11 or newer; drop support for Python 3.10
   * add support for Python 3.15 and test against 3.11 and 3.15 in CI
-  * add a CI coverage job that enforces 99% branch coverage and publishes a
+  * add a CI coverage job that enforces 100% branch coverage and publishes a
     coverage badge to the README
   * arrange the README badges in labeled rows and give them a uniform color
   * drop the unneeded wheel requirement from the build system

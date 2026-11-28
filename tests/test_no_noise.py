@@ -161,6 +161,24 @@ def test_vertical_ellipse_rotated_4048():
 
 
 # Running the tests
+
+
+def test_beam_size_without_iso_noise():
+    """iso_noise=False clips the background instead of keeping negative values."""
+    xc, yc, dx, dy, _ = lbs.beam_size(image, iso_noise=False)
+    assert np.isclose(xc, 200, rtol=0.03)
+    assert np.isclose(yc, 200, rtol=0.03)
+    assert np.isclose(dx, 100, rtol=0.03)
+    assert np.isclose(dy, 50, rtol=0.03)
+
+
+def test_beam_size_max_iter_one_skips_refinement():
+    """max_iter=1 returns the initial estimate without running the refinement loop."""
+    result = lbs.beam_size(image, max_iter=1)
+    expected = lbs.basic_beam_size(lbs.subtract_iso_background(image, iso_noise=False))
+    assert np.allclose(result, expected)
+
+
 if __name__ == "__main__":
     test_mask_diameters()
     test_corner_fraction()

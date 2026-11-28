@@ -151,9 +151,9 @@ branch = true
 
 [tool.coverage.report]
 show_missing = true
-# Branch coverage is at 99%; hold it there.  Never lower this to make a run
+# The whole package is covered, so hold it there.  Never lower this to make a run
 # pass; add the test the new code needs instead.
-fail_under = 99
+fail_under = 100
 exclude_also = [
     "if TYPE_CHECKING:",
     "raise NotImplementedError",

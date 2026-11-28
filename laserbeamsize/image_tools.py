@@ -508,7 +508,7 @@ def create_test_image(
             # noise is the mean value of the distribution
             image1 += generator.normal(noise, np.sqrt(noise), size=(v, h))
 
-        elif ntype in ("flat", "uniform"):
+        else:  # "flat" or "uniform"; ntype was validated against NOISE_TYPES above
             # noise is the mean value of the distribution
             image1 += generator.uniform(0, noise, size=(v, h))
 
