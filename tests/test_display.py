@@ -307,10 +307,10 @@ def test_prepare_beam_analysis_docstring_matches_return_count():
 def test_set_zero_to_lightgray_maps_zero_within_range():
     """Zero maps to light gray when it lies within the data range."""
     cmap = disp.set_zero_to_lightgray("viridis", -1.0, 1.0)
-    assert np.allclose(cmap.colors[128], [0.827, 0.827, 0.827, 1.0])
+    assert np.allclose(np.asarray(cmap.colors)[128], [0.827, 0.827, 0.827, 1.0])
 
 
 def test_set_zero_to_lightgray_handles_zero_at_top_of_range():
     """set_zero_to_lightgray must not raise when zero is the top of the data range."""
     cmap = disp.set_zero_to_lightgray("viridis", -1.0, 0.0)
-    assert np.allclose(cmap.colors[-1], [0.827, 0.827, 0.827, 1.0])
+    assert np.allclose(np.asarray(cmap.colors)[-1], [0.827, 0.827, 0.827, 1.0])

@@ -68,7 +68,7 @@ def test_m2_radius_plot_handles_dense_ticks_unphysical_fit_and_unused_points(mon
     assert legend is not None
     assert "unused" in {text.get_text() for text in legend.get_texts()}
     assert "M²=1" in {line.get_label() for line in ax2.lines}
-    x, y = ax1.lines[0].get_data()
+    x, y = (np.asarray(a) for a in ax1.lines[0].get_data())
     assert np.isclose((y[-1] - y[0]) / (x[-1] - x[0]), np.tan(theta / 2) * 1e3)
 
 
