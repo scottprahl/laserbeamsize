@@ -164,16 +164,14 @@ def curvature(w0: float, lambda0: float, z: float, z0: float = 0, M2: float = 1)
     beam is at its narrowest, the radius of curvature is infinite, indicating
     that the wavefronts are planar.
 
-    As we move away from the beam waist, the radius of curvature starts to
-    decrease, transitioning from infinite to a finite value. When we reach the
-    Rayleigh distance `z = z_0 ± z_R`, the radius of curvature equals the
-    Rayleigh distance. Past the Rayleigh distance, the curvature continues to
-    decrease, eventually going to zero as `z` goes to infinity, meaning the
-    beam becomes a plane wave at infinity. The point at which the
-    radius of curvature is equal to the Rayleigh distanceis where we can say
-    the curvature is "most pronounced". After this point, the beam begins to diverge,
-    and its radius of curvature continually decreases, following the inverse of the axial
-    distance.
+    As we move away from the beam waist, the radius of curvature decreases to a
+    minimum of twice the Rayleigh distance at `z = z_0 ± z_R`. This is where the
+    wavefronts are most strongly curved. Farther away, the radius of curvature
+    increases again and approaches the distance from the beam waist, so the
+    wavefronts resemble those of a point source located at the waist. They become
+    planar once more as `z` goes to infinity.
+
+    The returned value is negative in front of the waist, where the beam converges.
 
     The beam propagation factor, M², plays a crucial role in determining
     the beam's divergence and, consequently, its radius of curvature. A beam

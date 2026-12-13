@@ -130,3 +130,22 @@ def test_m2_focus_plot_shows_beam_lens_waists_and_rayleigh_region():
     assert len(axis.patches) == 1
     assert len(axis.lines) == 4
     assert any(np.allclose(line.get_xdata(), [0, 0]) for line in axis.lines)
+
+
+@pytest.mark.parametrize("relative", [False, True])
+def test_m2_plots_pass_relative_to_every_fit(monkeypatch, relative):
+    """The plots use the requested weighting for one axis and for two."""
+    seen = []
+
+    def recording_fit(*args, **kwargs):
+        seen.append(kwargs["relative"])
+        return lbs.m2_fit.M2_fit(*args, **kwargs)
+
+    monkeypatch.setattr(m2d, "M2_fit", recording_fit)
+    z = np.linspace(-0.2, 0.2, 21)
+    d = np.sqrt((200e-6) ** 2 + (3.8e-3 * z) ** 2)
+    lbs.M2_radius_plot(z, d, 308e-9, relative=relative)
+    lbs.M2_diameter_plot(z, d, 308e-9, relative=relative)
+    lbs.M2_diameter_plot(z, d, 308e-9, d_minor=0.9 * d, relative=relative)
+    plt.close("all")
+    assert seen == [relative] * 4

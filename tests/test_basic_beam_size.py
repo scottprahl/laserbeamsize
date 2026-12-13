@@ -1,5 +1,6 @@
 """Tests for functions in analysis.py."""
 
+import warnings
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
@@ -166,7 +167,8 @@ def test_beam_size_d_minor_none_does_not_crash_convergence():
     image = np.zeros((50, 50), dtype=np.uint8)
     image[25, :] = 100  # horizontal line — d_minor collapses
     # Should complete without TypeError from abs(None - value)
-    _, _, d_major, _, _ = lbs.beam_size(image)
+    with pytest.warns(UserWarning, match="found no minor diameter"):
+        _, _, d_major, _, _ = lbs.beam_size(image)
     assert d_major >= 0
 
 
@@ -177,9 +179,47 @@ def test_beam_size_returns_when_minor_diameter_collapses_during_iteration(monkey
     monkeypatch.setattr(ana, "rotated_rect_mask", lambda image, *_args: np.ones(image.shape, dtype=bool))
     monkeypatch.setattr(ana, "basic_beam_size", lambda *_args, **_kwargs: next(results))
 
-    result = lbs.beam_size(np.ones((5, 5)), max_iter=2)
+    result = lbs.beam_size(np.ones((5, 5)), max_iter=2, iso_noise=False)
 
     assert result == (2.0, 2.0, 2.0, None, 0.0)
+
+
+def _tilted_background_image():
+    """Return a beam on a sloping background, which defeats a constant background."""
+    beam = lbs.create_test_image(400, 300, 200, 150, 60, 40, 0.5, max_value=1000).astype(float)
+    return beam + np.linspace(0, 100, 400)
+
+
+@pytest.mark.parametrize("phi_fixed", [None, 0.5])
+def test_beam_size_falls_back_when_minor_diameter_is_missing(phi_fixed):
+    """The fallback warns and returns exactly the iso_noise=False values."""
+    image = _tilted_background_image()
+    expected = lbs.beam_size(image, phi_fixed=phi_fixed, iso_noise=False)
+
+    with pytest.warns(UserWarning, match="found no minor diameter.*values are for iso_noise=False"):
+        result = lbs.beam_size(image, phi_fixed=phi_fixed)
+
+    assert result == expected
+    assert result[3] is not None
+
+
+def test_beam_size_falls_back_when_iterations_do_not_converge():
+    """Stopping at max_iter before the beam settles gives the iso_noise=False values."""
+    image = lbs.create_test_image(400, 300, 200, 150, 60, 40, 0.5, max_value=1000, noise=30, rng=0)
+    expected = lbs.beam_size(image, max_iter=2, iso_noise=False)
+
+    with pytest.warns(UserWarning, match="did not converge.*values are for iso_noise=False"):
+        result = lbs.beam_size(image, max_iter=2)
+
+    assert result == expected
+
+
+def test_beam_size_does_not_warn_when_it_converges():
+    """An ordinary image produces no warning."""
+    image = lbs.create_test_image(400, 300, 200, 150, 60, 40, 0.5)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        lbs.beam_size(image)
 
 
 # Running the tests

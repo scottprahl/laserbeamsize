@@ -69,12 +69,10 @@ def test_fixed_45_examples():
 
 def test_fixed_phi_45_degree_offsets_produce_equivalent_diameter():
     """Forcing a fit 45 degrees away from the principal axes should produce equal diameters."""
+    # 16-bit images, because 8-bit rounding alone changes the diameters by 2e-4
     cases = [
-        (lbs.create_test_image(h=600, v=600, xc_px=250, yc_px=250, d_major=150, d_minor=100, phi=np.pi / 4), np.pi / 4),
-        (
-            lbs.create_test_image(h=600, v=600, xc_px=250, yc_px=350, d_major=150, d_minor=100, phi=-np.pi / 6),
-            -np.pi / 6,
-        ),
+        (lbs.create_test_image(600, 600, 250, 250, 150, 100, np.pi / 4, max_value=65535), np.pi / 4),
+        (lbs.create_test_image(600, 600, 250, 350, 150, 100, -np.pi / 6, max_value=65535), -np.pi / 6),
     ]
 
     for beam, phi_true in cases:

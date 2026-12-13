@@ -393,3 +393,47 @@ def test_m2_fit_strict_refits_unconstrained_waist_after_excluding_middle_zone():
     assert np.isclose(params[1], 0, atol=1e-4)
     assert np.isclose(params[0], d0_val, rtol=0.01)
     assert np.isclose(params[2], theta, rtol=0.01)
+
+
+@pytest.mark.parametrize("fixed", [{}, {"z0": 0.8e-3}, {"d0": 220e-6}, {"z0": 0.8e-3, "d0": 220e-6}])
+def test_m2_fit_relative_recovers_exact_data(fixed):
+    """Weighting does not matter when the data lie exactly on a hyperbola."""
+    z, dx, _ = _synthetic_beam_data()
+    params, _, _ = lbs.M2_fit(z, dx, 1064e-9, relative=True, **fixed)
+    assert np.allclose(params[:3], [220e-6, 0.8e-3, 18e-3], rtol=1e-6)
+
+
+@pytest.mark.parametrize("fixed", [{}, {"z0": 0.8e-3}, {"d0": 220e-6}, {"z0": 0.8e-3, "d0": 220e-6}])
+def test_m2_fit_relative_minimizes_relative_deviations(fixed):
+    """No nearby parameters may give a smaller sum of squared relative deviations."""
+    z, dx, _ = _synthetic_beam_data()
+    d = dx * (1 + np.random.default_rng(0).normal(0, 0.03, len(z)))
+    params, _, _ = lbs.M2_fit(z, d, 1064e-9, relative=True, **fixed)
+
+    def cost(p):
+        return np.sum((np.sqrt(p[0] ** 2 + (p[2] * (z - p[1])) ** 2) / d - 1) ** 2)
+
+    for i, name in enumerate(("d0", "z0", "Theta")):
+        if name in fixed:
+            continue
+        for factor in (0.99, 1.01):
+            nearby = params[:3].copy()
+            nearby[i] *= factor
+            assert cost(params[:3]) < cost(nearby)
+
+
+def test_m2_fit_relative_rejects_zero_diameter():
+    """A relative deviation is undefined for a diameter of zero."""
+    z, dx, _ = _synthetic_beam_data()
+    dx[3] = 0
+    with pytest.raises(ValueError, match="diameters must be positive"):
+        lbs.M2_fit(z, dx, 1064e-9, relative=True)
+
+
+def test_m2_report_passes_relative_to_fit():
+    """The report uses the requested weighting for one axis and for two."""
+    z, d = _simple_beam_data()
+    for d_minor in (None, 0.9 * d):
+        absolute = lbs.M2_report(z, d, 632.8e-9, d_minor=d_minor)
+        relative = lbs.M2_report(z, d, 632.8e-9, d_minor=d_minor, relative=True)
+        assert absolute != relative

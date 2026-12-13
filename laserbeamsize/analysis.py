@@ -22,6 +22,8 @@ Finding the center and diameters of a beam in a monochrome image is simple::
     >>> print("The major axis of the ellipse is rotated %.0f° ccw from the horizontal" % (phi * 180/3.1416))
 """
 
+import warnings
+
 import numpy as np
 
 from .background import subtract_iso_background, rotated_rect_mask
@@ -173,6 +175,55 @@ def _validate_inputs(
         raise ValueError("the angle phi should be in radians!")
 
 
+def _refine_beam(
+    image: np.ndarray,
+    image_no_bkgnd: np.ndarray,
+    beam: tuple[float, float, float, float | None, float],
+    mask_diameters: float,
+    max_iter: int,
+    phi_fixed: float | None,
+) -> tuple[tuple[float, float, float, float | None, float], bool]:
+    """
+    Repeat the moment calculation until two successive beams match.
+
+    Args:
+        image: 2D array of image of beam
+        image_no_bkgnd: same image after background subtraction
+        beam: initial guess for (xc, yc, d_major, d_minor, phi)
+        mask_diameters: the size of the integration rectangle in diameters
+        max_iter: maximum number of iterations, counting the initial guess
+        phi_fixed: fixed tilt of ellipse in radians or None
+
+    Returns:
+        beam: refined (xc, yc, d_major, d_minor, phi)
+        converged: False if max_iter was reached before two successive beams matched
+    """
+    for _iteration in range(1, max_iter):
+        xc, yc, d_major, d_minor, phi = beam
+        if d_minor is None:
+            return beam, False
+
+        # zero values outside the integration rectangle
+        mask = rotated_rect_mask(image, xc, yc, mask_diameters * d_major, mask_diameters * d_minor, -phi)
+        masked_image = np.copy(image_no_bkgnd)
+        masked_image[~mask] = 0
+
+        beam = basic_beam_size(masked_image, phi_fixed)
+        if beam[3] is None:
+            return beam, False
+
+        if (
+            abs(beam[0] - xc) < 1
+            and abs(beam[1] - yc) < 1
+            and abs(beam[2] - d_major) < 1
+            and abs(beam[3] - d_minor) < 1
+        ):
+            return beam, True
+
+    # with max_iter < 2 the initial guess is all that was asked for
+    return beam, max_iter < 2
+
+
 def beam_size(
     image: np.ndarray,
     mask_diameters: float = 3,
@@ -209,9 +260,14 @@ def beam_size(
 
     `nT` accounts for noise in the background.  The background is estimated
     using the values in the corners of the image as `mean+nT * stdev`. ISO 11146
-    states that `2<nT<4`.  The default value works fine.
+    states that `2<nT<4`.  The default value works fine.  When `iso_noise` is True,
+    the initial estimate always uses `nT=4` so that noise does not swamp small beams.
 
     `max_iter` is the maximum number of iterations done before giving up.
+
+    When `iso_noise` is True, an inaccurate background can make the minor diameter
+    impossible to calculate or keep the iterations from settling. In either case a
+    warning is issued and the values for `iso_noise=False` are returned instead.
 
     Args:
         image: 2D array of image of beam
@@ -231,39 +287,25 @@ def beam_size(
     """
     _validate_inputs(image, mask_diameters, corner_fraction, nT, max_iter, phi_fixed)
 
-    # zero background for initial guess at beam size
-    image_no_bkgnd = subtract_iso_background(image, corner_fraction=corner_fraction, nT=nT, iso_noise=False)
-    xc, yc, d_major, d_minor, phi_ = basic_beam_size(image_no_bkgnd, phi_fixed)
+    # Zero background for initial guess at beam size.  Noise pixels that survive this
+    # cut make the guess for a small beam far too large, so use the strictest cut that
+    # ISO 11146-3 allows.  This is only for the guess when iso_noise is True.
+    nT_guess = 4 if iso_noise else nT
+    image_no_bkgnd = subtract_iso_background(image, corner_fraction=corner_fraction, nT=nT_guess, iso_noise=False)
+    beam = basic_beam_size(image_no_bkgnd, phi_fixed)
 
     if iso_noise:  # follow iso background guidelines (positive & negative bkgnd values)
         image_no_bkgnd = subtract_iso_background(image, corner_fraction=corner_fraction, nT=nT, iso_noise=True)
 
-    for _iteration in range(1, max_iter):
+    beam, converged = _refine_beam(image, image_no_bkgnd, beam, mask_diameters, max_iter, phi_fixed)
 
-        # save current beam properties for later comparison
-        if d_minor is None:
-            return xc, yc, d_major, d_minor, phi_
-        xc2, yc2, dx2, dy2 = xc, yc, d_major, d_minor
+    if iso_noise and (beam[3] is None or not converged):
+        problem = "found no minor diameter" if beam[3] is None else "did not converge"
+        warnings.warn(
+            f"beam_size() {problem} with iso_noise=True. The returned values are for iso_noise=False.",
+            UserWarning,
+            stacklevel=2,
+        )
+        return beam_size(image, mask_diameters, corner_fraction, nT, max_iter, phi_fixed, iso_noise=False)
 
-        # create a mask so only values within the mask are used
-        rect_major = mask_diameters * d_major
-        rect_minor = mask_diameters * d_minor
-        mask = rotated_rect_mask(image, xc, yc, rect_major, rect_minor, -phi_)
-        masked_image = np.copy(image_no_bkgnd)
-
-        # zero values outside the mask
-        masked_image[~mask] = 0
-
-        # find the new parameters
-        if phi_fixed is None:
-            xc, yc, d_major, d_minor, phi_ = basic_beam_size(masked_image)
-        else:
-            xc, yc, d_major, d_minor, phi_ = basic_beam_size(masked_image, phi_)
-
-        if d_minor is None:
-            return xc, yc, d_major, d_minor, phi_
-
-        if abs(xc - xc2) < 1 and abs(yc - yc2) < 1 and abs(d_major - dx2) < 1 and abs(d_minor - dy2) < 1:
-            break
-
-    return xc, yc, d_major, d_minor, phi_
+    return beam

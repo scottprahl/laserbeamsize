@@ -106,7 +106,7 @@ Example showing how to compute beam center, major/minor axes, and rotation.
     file = data_url + "t-hene.pgm"
     beam = iio.imread(file)
 
-    x, y, d_major, d_minor, phi = lbs.beam_size(beam)
+    x, y, d_major, d_minor, phi = lbs.beam_size(beam, iso_noise=False)
 
     print(f"Beam center: ({x:.0f}, {y:.0f})")
     print(f"Major axis:  {d_major:.0f} pixels")
@@ -115,16 +115,16 @@ Example showing how to compute beam center, major/minor axes, and rotation.
 
 results in::
 
-    Beam center: (651, 492)
-    Major axis:  369 pixels
-    Minor axis:  347 pixels
-    Rotation:    -12° CCW
+    Beam center: (651, 491)
+    Major axis:  373 pixels
+    Minor axis:  368 pixels
+    Rotation:    55° CCW
 
 To produce an annotated visual report.
 
 .. code-block:: python
 
-    lbs.plot_image_analysis(beam)
+    lbs.plot_image_analysis(beam, iso_noise=False)
     plt.show()
 
 Resulting example:
@@ -147,7 +147,7 @@ For example, a TEM\ :sub:`02`\  mode.
 
     data_url = "https://raw.githubusercontent.com/scottprahl/laserbeamsize/main/docs/images/"
     tem02 = iio.imread(data_url + "TEM02_100mm.pgm") >> 4  # 12-bit data stored in 16-bit container
-    lbs.plot_image_analysis(tem02, title="TEM$_{02}$ at z=100 mm", pixel_size=3.75)
+    lbs.plot_image_analysis(tem02, title="TEM$_{02}$ at z=100 mm", pixel_size=3.75, iso_noise=False)
     plt.show()
 
 Example output:

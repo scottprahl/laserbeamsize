@@ -19,6 +19,17 @@ Unreleased
   * fix M² fits with a fixed z0 stopping early for micron-sized beam waists
   * fix iso_background_mask() omitting pixels equal to the threshold, which gave
     an empty mask for a uniform background
+  * use a stricter noise cut for the initial guess in beam_size() so that small
+    beams in large noisy images are found when iso_noise is True
+  * warn when beam_size() does not converge or finds no minor diameter with
+    iso_noise=True, and return the values for iso_noise=False instead
+  * add a relative option to M2_fit(), M2_report(), and the M² plots to minimize
+    relative deviations, as ISO 11146-1 recommends; the default is unchanged
+  * draw rotated beams in create_test_image() exactly, which used to shift them
+    by up to a pixel and blur them slightly
+  * correct the description of the radius of curvature in curvature()
+  * use iso_noise=False in the README beam_size() and plot_image_analysis()
+    examples and regenerate the README images
 
 2.5.0 (2026-07-28)
 ------------------

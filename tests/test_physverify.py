@@ -274,6 +274,17 @@ def test_fit_uncertainties_match_scatter():
     _assert_identity([("reported / scatter", reported / values.std(axis=0), np.ones(5))], rtol=0.15)
 
 
+def test_relative_fit_uncertainties_match_scatter():
+    """[ISO1 clause 9 note 3]: with equal percentage noise, the relative fit reports the true spread."""
+    z, d, _ = _hyperbola(1e-4, 1.3)
+    rng = np.random.default_rng(0)
+    noisy = [d * (1 + rng.normal(0, 0.02, len(d))) for _ in range(500)]
+    fits = [lbs.M2_fit(z, each, WAVELENGTH, relative=True)[:2] for each in noisy]
+    values, errors = np.array([f[0] for f in fits]), np.array([f[1] for f in fits])
+    reported = np.sqrt((errors**2).mean(axis=0))
+    _assert_identity([("reported / scatter", reported / values.std(axis=0), np.ones(5))], rtol=0.15)
+
+
 def test_lens_conserves_fitted_M2():
     """[ISO1 clause 3.16 note 2]: an aberration-free lens leaves the beam propagation ratio unchanged."""
     z, d, zR = _hyperbola(1e-4, 1.7)

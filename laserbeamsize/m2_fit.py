@@ -36,6 +36,9 @@ To facilitate interpretation of the results, there is also a `M2_report` functio
 """
 
 import warnings
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
 import numpy.typing as npt
 import scipy.optimize  # type: ignore[import-untyped]
@@ -114,12 +117,37 @@ def _beam_fit_fn_4(z: npt.NDArray[np.floating], Theta: float) -> npt.NDArray[np.
     return np.abs(Theta * z)
 
 
+def _fixed_waist_problem(
+    asymptote: Callable[..., npt.NDArray[np.floating]], d: npt.NDArray[np.floating], d0: float, relative: bool
+) -> tuple[Callable[..., npt.NDArray[np.floating]], npt.NDArray[np.floating]]:
+    """
+    Return the function and the data to fit when the waist diameter is known.
+
+    Normally d0 is removed from the data so that the remainder is a straight line.
+    That changes the size of each deviation, so a relative fit uses the diameters.
+
+    Args:
+        asymptote: function of position that returns the diameter for a zero waist
+        d: array of beam diameters [m]
+        d0: beam waist diameter [m]
+        relative: True if relative deviations will be minimized
+
+    Returns:
+        fit_fn: function to fit
+        dd: data to fit [m]
+    """
+    if relative:
+        return lambda z, *args: np.sqrt(d0**2 + asymptote(z, *args) ** 2), d
+    return asymptote, np.sqrt(np.maximum(d**2 - d0**2, 0))
+
+
 def basic_beam_fit(
     z: npt.NDArray[np.floating],
     d: npt.NDArray[np.floating],
     lambda0: float,
     z0: float | None = None,
     d0: float | None = None,
+    relative: bool = False,
 ) -> tuple[npt.NDArray[np.floating], npt.NDArray[np.floating]]:
     """
     Return the hyperbolic fit to the supplied diameters.
@@ -144,18 +172,23 @@ def basic_beam_fit(
         lambda0: wavelength of the laser [m]
         z0: (optional) axial location of beam waist [m]
         d0: (optional) beam waist diameter [m]
+        relative: (optional) minimize relative instead of absolute deviations
 
     Returns:
         params: [d0, z0, Theta, M2, zR]
         errors: array with standard deviations of above values
 
     Raises:
-        ValueError: If `lambda0` is not positive or a fixed `d0` is negative.
+        ValueError: If `lambda0` is not positive, a fixed `d0` is negative, or
+            `relative` is True and a diameter is not positive.
     """
     if lambda0 <= 0:
         raise ValueError("lambda0 must be positive")
     if d0 is not None and d0 < 0:
         raise ValueError("d0 must be nonnegative")
+
+    if relative and np.any(d <= 0):
+        raise ValueError("diameters must be positive when relative is True")
 
     # approximate answer
     i = np.argmin(d)
@@ -164,7 +197,9 @@ def basic_beam_fit(
     parameter_covariance = np.zeros((3, 3))
     # gtol is an absolute limit on the gradient, so with lengths in meters it would
     # stop the fit of a small beam too early; ftol and xtol are relative
-    fit_options = {"x_scale": "jac", "ftol": 1e-12, "xtol": 1e-12, "gtol": None}
+    fit_options: dict[str, Any] = {"x_scale": "jac", "ftol": 1e-12, "xtol": 1e-12, "gtol": None}
+    if relative:
+        fit_options["sigma"] = d  # weight each squared deviation by 1/d**2
 
     # fit data using SciPy's curve_fit() algorithm
     if z0 is None:
@@ -180,9 +215,9 @@ def basic_beam_fit(
             i = np.argmax(abs(z - z0_guess))
             theta_guess = abs(d[i] / (z[i] - z0_guess))
             p0 = [z0_guess, theta_guess]
-            dd = np.sqrt(np.maximum(d**2 - d0**2, 0))
             bounds = ([-np.inf, 0], [np.inf, np.inf])
-            nlfit, nlpcov = scipy.optimize.curve_fit(_beam_fit_fn_3, z, dd, p0=p0, bounds=bounds, **fit_options)[:2]
+            fit_fn, dd = _fixed_waist_problem(_beam_fit_fn_3, d, d0, relative)
+            nlfit, nlpcov = scipy.optimize.curve_fit(fit_fn, z, dd, p0=p0, bounds=bounds, **fit_options)[:2]
             z0, Theta = nlfit
             parameter_covariance[np.ix_([1, 2], [1, 2])] = nlpcov
     else:
@@ -196,10 +231,8 @@ def basic_beam_fit(
             parameter_covariance[np.ix_([0, 2], [0, 2])] = nlpcov
         else:
             p0 = [theta_guess]
-            dd = np.sqrt(np.maximum(d**2 - d0**2, 0))
-            nlfit, nlpcov = scipy.optimize.curve_fit(
-                _beam_fit_fn_4, z - z0, dd, p0=p0, bounds=(0, np.inf), **fit_options
-            )[:2]
+            fit_fn, dd = _fixed_waist_problem(_beam_fit_fn_4, d, d0, relative)
+            nlfit, nlpcov = scipy.optimize.curve_fit(fit_fn, z - z0, dd, p0=p0, bounds=(0, np.inf), **fit_options)[:2]
             Theta = nlfit[0]
             parameter_covariance[2, 2] = nlpcov[0, 0]
 
@@ -263,6 +296,7 @@ def M2_fit(
     strict: bool = False,
     z0: float | None = None,
     d0: float | None = None,
+    relative: bool = False,
 ) -> tuple[npt.NDArray[np.floating], npt.NDArray[np.floating], npt.NDArray[np.bool_]]:
     """
     Return the hyperbolic fit to the supplied diameters.
@@ -300,6 +334,12 @@ def M2_fit(
         half of them shall be distributed beyond two Rayleigh lengths
         from the beam waist.
 
+    By default the fit minimizes the squared deviations of the diameters, which suits
+    measurements that all have about the same error in meters.  When the error is
+    closer to a fixed percentage of the diameter, use `relative=True`. This minimizes
+    the squared relative deviations, as ISO 11146-1 section 9 recommends. M² usually
+    changes little, but the standard deviations are then more realistic.
+
     Args:
         z: array of axial position of beam measurements [m]
         d: array of beam diameters [m]
@@ -307,6 +347,7 @@ def M2_fit(
         strict: (optional) boolean for strict usage of ISO 11146
         z0: (optional) location of beam waist [m]
         d0: (optional) diameter of beam waist [m]
+        relative: (optional) minimize relative instead of absolute deviations
 
     Returns:
         params: [d0, z0, Theta, M2, zR]
@@ -315,7 +356,7 @@ def M2_fit(
     """
     fixed_z0 = z0
     used = np.full_like(z, True, dtype=bool)
-    params, errors = basic_beam_fit(z, d, lambda0, z0=z0, d0=d0)
+    params, errors = basic_beam_fit(z, d, lambda0, z0=z0, d0=d0, relative=relative)
     if not strict:
         return params, errors, used
 
@@ -373,7 +414,7 @@ def M2_fit(
     used = zone != 0
     dd = d[used]
     zz = z[used]
-    params, errors = basic_beam_fit(zz, dd, lambda0, z0=fixed_z0, d0=d0)
+    params, errors = basic_beam_fit(zz, dd, lambda0, z0=fixed_z0, d0=d0, relative=relative)
     return params, errors, used
 
 
@@ -415,6 +456,7 @@ def _M2_report(
     strict: bool = False,
     z0: float | None = None,
     d0: float | None = None,
+    relative: bool = False,
 ) -> str:
     """
     Return string describing a single set of beam measurements.
@@ -427,11 +469,12 @@ def _M2_report(
         strict: (optional) boolean for strict usage of ISO 11146
         z0: (optional) location of beam waist [m]
         d0: (optional) diameter of beam waist [m]
+        relative: (optional) minimize relative instead of absolute deviations
 
     Returns:
         s: formatted string suitable for printing.
     """
-    params, errors, _ = M2_fit(z, d, lambda0, strict, z0=z0, d0=d0)
+    params, errors, _ = M2_fit(z, d, lambda0, strict, z0=z0, d0=d0, relative=relative)
 
     if f is None:
         s = "Beam propagation parameters\n"
@@ -455,6 +498,7 @@ def M2_report(
     strict: bool = False,
     z0: float | None = None,
     d0: float | None = None,
+    relative: bool = False,
 ) -> str:
     """
     Return string describing a one or more sets of beam measurements.
@@ -468,16 +512,17 @@ def M2_report(
         strict: (optional) boolean for strict usage of ISO 11146
         z0: (optional) location of beam waist [m]
         d0: (optional) diameter of beam waist [m]
+        relative: (optional) minimize relative instead of absolute deviations
 
     Returns:
         s: formatted string suitable for printing.
     """
     if d_minor is None:
-        s = _M2_report(z, d_major, lambda0, f=f, strict=strict, z0=z0, d0=d0)
+        s = _M2_report(z, d_major, lambda0, f=f, strict=strict, z0=z0, d0=d0, relative=relative)
         return s
 
-    px, ex, _ = M2_fit(z, d_major, lambda0, strict=strict, z0=z0, d0=d0)
-    py, ey, _ = M2_fit(z, d_minor, lambda0, strict=strict, z0=z0, d0=d0)
+    px, ex, _ = M2_fit(z, d_major, lambda0, strict=strict, z0=z0, d0=d0, relative=relative)
+    py, ey, _ = M2_fit(z, d_minor, lambda0, strict=strict, z0=z0, d0=d0, relative=relative)
 
     def _stats(params_x, errors_x, params_y, errors_y):
         d0x_, z0x_, Thetax_, M2x_, zRx_ = params_x

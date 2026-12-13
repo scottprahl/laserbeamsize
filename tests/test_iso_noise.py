@@ -131,3 +131,15 @@ if __name__ == "__main__":
     test_gaussian_noise_20a()
     test_gaussian_noise_50a()
     print("All tests passed!")
+
+
+def test_small_beam_in_large_noisy_image():
+    """Noise in a large frame must not swamp the initial guess for a small beam."""
+    rng = np.random.default_rng(0)
+    for _ in range(20):
+        beam = lbs.create_test_image(400, 300, 200, 150, 15, 10, 0.5, max_value=1000)
+        image = beam + 100 + rng.normal(0, 2, beam.shape)
+        _, _, d_major, d_minor, _ = lbs.beam_size(image)
+        assert d_minor is not None
+        assert np.isclose(d_major, 15, rtol=0.1)
+        assert np.isclose(d_minor, 10, rtol=0.1)

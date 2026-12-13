@@ -489,9 +489,13 @@ def create_test_image(
 
     y, x = np.ogrid[:v, :h]
 
-    image0 = scale * np.exp(-2 * (x - xc_px) ** 2 / rx**2 - 2 * (y - yc_px) ** 2 / ry**2)
-
-    image1 = rotate_image(image0, xc_px, yc_px, phi)
+    # Evaluate the beam in its own axes.  Rotating the pixels of an upright beam
+    # instead would blur it and move its center by a fraction of a pixel.
+    cosphi = np.cos(phi or 0)
+    sinphi = np.sin(phi or 0)
+    x_major = (x - xc_px) * cosphi - (y - yc_px) * sinphi  # y increases downward
+    y_minor = (x - xc_px) * sinphi + (y - yc_px) * cosphi
+    image1 = scale * np.exp(-2 * x_major**2 / rx**2 - 2 * y_minor**2 / ry**2)
 
     if noise > 0:
         generator = rng if isinstance(rng, np.random.Generator) else np.random.default_rng(rng)

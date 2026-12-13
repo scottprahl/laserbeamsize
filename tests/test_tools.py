@@ -4,6 +4,7 @@ from typing import Any, cast
 
 import numpy as np
 import pytest
+import laserbeamsize as lbs
 
 from laserbeamsize.image_tools import (
     NOISE_TYPES,
@@ -549,3 +550,13 @@ if __name__ == "__main__":
     test_dtype_returned()
 
     print("All tests passed!")
+
+
+@pytest.mark.parametrize("phi", [-1.2, -0.5, 0, 0.2, 1.2])
+def test_create_test_image_puts_rotated_beam_where_requested(phi):
+    """Rotation neither moves the beam nor changes its size."""
+    img = create_test_image(400, 300, 190, 140, 80, 40, phi, max_value=65535)
+    xc, yc, d_major, d_minor, phi_fit = lbs.basic_beam_size(img)
+    assert np.allclose([xc, yc], [190, 140], atol=0.01)
+    assert np.allclose([d_major, d_minor], [80, 40], atol=0.05)
+    assert np.isclose(phi_fit, phi, atol=1e-4)

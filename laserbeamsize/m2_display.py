@@ -40,6 +40,7 @@ def _fit_plot(
     strict: bool = False,
     z0: float | None = None,
     d0: float | None = None,
+    relative: bool = False,
 ) -> tuple[npt.NDArray[np.floating], float, float, npt.NDArray[np.bool_]]:
     """
     Plot beam diameters and ISO 11146 fit.
@@ -51,6 +52,7 @@ def _fit_plot(
         strict: (optional) boolean for strict usage of ISO 11146
         z0: (optional) axial location of beam waist [m]
         d0: (optional) beam waist diameter [m]
+        relative: (optional) minimize relative instead of absolute deviations
 
     Returns:
         residuals: array with differences between fit and data
@@ -58,7 +60,7 @@ def _fit_plot(
         zR: Rayleigh distance for beam
         used: boolean array indicating which measurements the fit used
     """
-    params, errors, used = M2_fit(z, d, lambda0, strict=strict, z0=z0, d0=d0)
+    params, errors, used = M2_fit(z, d, lambda0, strict=strict, z0=z0, d0=d0, relative=relative)
     unused = np.logical_not(used)
     d0, z0, Theta, M2, zR = params
     d0_std, z0_std, Theta_std, M2_std, zR_std = errors
@@ -119,6 +121,7 @@ def _M2_diameter_plot(
     strict: bool = False,
     z0: float | None = None,
     d0: float | None = None,
+    relative: bool = False,
 ) -> None:
     """
     Plot the fitted beam and the residuals.
@@ -130,6 +133,7 @@ def _M2_diameter_plot(
         strict: (optional) boolean for strict usage of ISO 11146
         z0: (optional) axial location of beam waist [m]
         d0: (optional) beam waist diameter [m]
+        relative: (optional) minimize relative instead of absolute deviations
 
     Returns:
         nothing
@@ -138,7 +142,7 @@ def _M2_diameter_plot(
     gs = matplotlib.gridspec.GridSpec(2, 1, height_ratios=[6, 2])
 
     fig.add_subplot(gs[0])
-    residualsx, z0, zR, used = _fit_plot(z, d, lambda0, strict=strict, z0=z0, d0=d0)
+    residualsx, z0, zR, used = _fit_plot(z, d, lambda0, strict=strict, z0=z0, d0=d0, relative=relative)
     unused = np.logical_not(used)
     zmin = min(np.min(z), z0 - 4 * zR)
     zmax = max(np.max(z), z0 + 4 * zR)
@@ -167,6 +171,7 @@ def M2_diameter_plot(
     strict: bool = False,
     z0: float | None = None,
     d0: float | None = None,
+    relative: bool = False,
 ) -> None:
     """
     Plot the major and minor beam fits and residuals.
@@ -190,12 +195,13 @@ def M2_diameter_plot(
         strict: (optional) boolean for strict usage of ISO 11146
         z0: (optional) axial location of beam waist [m]
         d0: (optional) beam waist diameter [m]
+        relative: (optional) minimize relative instead of absolute deviations
 
     Returns:
         nothing
     """
     if d_minor is None:
-        _M2_diameter_plot(z, d_major, lambda0, strict=strict, z0=z0, d0=d0)
+        _M2_diameter_plot(z, d_major, lambda0, strict=strict, z0=z0, d0=d0, relative=relative)
         return
 
     ymax = 1.1 * max(np.max(d_major), np.max(d_minor)) * 1e6
@@ -206,7 +212,7 @@ def M2_diameter_plot(
 
     # major axis plot
     fig.add_subplot(gs[0, 0])
-    residualsx, z0x, zR, used = _fit_plot(z, d_major, lambda0, strict=strict, z0=z0, d0=d0)
+    residualsx, z0x, zR, used = _fit_plot(z, d_major, lambda0, strict=strict, z0=z0, d0=d0, relative=relative)
 
     zmin = min(np.min(z), z0x - 4 * zR)
     zmax = max(np.max(z), z0x + 4 * zR)
@@ -229,7 +235,7 @@ def M2_diameter_plot(
 
     # minor axis plot
     fig.add_subplot(gs[0, 1])
-    residualsy, z0y, zR, used = _fit_plot(z, d_minor, lambda0, strict=strict, z0=z0, d0=d0)
+    residualsy, z0y, zR, used = _fit_plot(z, d_minor, lambda0, strict=strict, z0=z0, d0=d0, relative=relative)
     zmin = min(np.min(z), z0y - 4 * zR)
     zmax = max(np.max(z), z0y + 4 * zR)
     unused = np.logical_not(used)
@@ -260,6 +266,7 @@ def M2_radius_plot(
     strict: bool = False,
     z0: float | None = None,
     d0: float | None = None,
+    relative: bool = False,
 ) -> None:
     """
     Plot radii, beam fits, and asymptotes.
@@ -282,11 +289,12 @@ def M2_radius_plot(
         strict: (optional) boolean for strict usage of ISO 11146
         z0: (optional) axial location of beam waist [m]
         d0: (optional) beam waist diameter [m]
+        relative: (optional) minimize relative instead of absolute deviations
 
     Returns:
         nothing
     """
-    params, errors, used = M2_fit(z, d, lambda0, strict=strict, z0=z0, d0=d0)
+    params, errors, used = M2_fit(z, d, lambda0, strict=strict, z0=z0, d0=d0, relative=relative)
     unused = np.logical_not(used)
     d0, z0, Theta, M2, zR = params
     d0_std, _, Theta_std, M2_std, _ = errors
