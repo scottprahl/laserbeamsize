@@ -9,6 +9,10 @@ on:
     branches: [main]
   workflow_dispatch:  # allow manual triggering
 
+env:
+  # leave out the uv `dev` dependency group (physverify), which is local only
+  UV_NO_DEV: "1"
+
 jobs:
   lint:
     runs-on: ubuntu-latest

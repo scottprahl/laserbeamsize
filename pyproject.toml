@@ -106,6 +106,11 @@ lite = [
   "jupyterlite-pyodide-kernel>=0.7,<0.8",
 ]
 
+[dependency-groups]
+# uv installs this group by default, but `pip install .[dev]` ignores it and CI
+# sets UV_NO_DEV, so tests/test_physverify.py runs locally and is skipped in CI
+dev = ["physverify==0.11.0"]
+
 [project.urls]
 Homepage = "https://github.com/scottprahl/laserbeamsize"
 Documentation = "https://laserbeamsize.readthedocs.io"

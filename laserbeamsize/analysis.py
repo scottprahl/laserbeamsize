@@ -101,16 +101,19 @@ def basic_beam_size(
     xc = np.sum(np.dot(image, hh)) / p
     yc = np.sum(np.dot(image.T, vv)) / p
 
+    # The rotated image is cropped at whole pixels, which can shift the beam by a
+    # fraction of a pixel.  Use the shifted centroid for the variances, but return
+    # the original one because the centroid does not depend on phi.
+    xr, yr = xc, yc
     if phi_fixed is not None:
         image = rotate_image(image, xc, yc, -phi_fixed)
-        # Recalculate centroid after rotation
         p = np.sum(image, dtype=float)
-        xc = np.sum(np.dot(image, hh)) / p
-        yc = np.sum(np.dot(image.T, vv)) / p
+        xr = np.sum(np.dot(image, hh)) / p
+        yr = np.sum(np.dot(image.T, vv)) / p
 
     # find the variances
-    hs = hh - xc
-    vs = vv - yc
+    hs = hh - xr
+    vs = vv - yr
     xx = np.sum(np.dot(image, hs**2)) / p
     yy = np.sum(np.dot(image.T, vs**2)) / p
 

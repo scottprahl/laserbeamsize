@@ -12,6 +12,13 @@ Unreleased
   * fix pyrefly errors in the tests with newer matplotlib type stubs
   * explain in the README how to cite a specific version through Zenodo
   * seed the random noise in the tests so every run gives the same result
+  * add tests that check the beam size, propagation, and M² code against
+    references from ISO 11146 and Siegman; they run when physverify is installed
+  * add physverify to the uv dev dependency group, but leave it out of CI
+  * fix the beam center being off by up to a pixel when phi_fixed is used
+  * fix M² fits with a fixed z0 stopping early for micron-sized beam waists
+  * fix iso_background_mask() omitting pixels equal to the threshold, which gave
+    an empty mask for a uniform background
 
 2.5.0 (2026-07-28)
 ------------------

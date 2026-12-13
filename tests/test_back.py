@@ -296,13 +296,13 @@ def test_iso_image_data_types():
 
 
 def test_iso_background_mask_excludes_bright_and_masked_pixels(monkeypatch):
-    """The ISO mask selects only unmasked pixels below the threshold."""
+    """The ISO mask selects only unmasked pixels at or below the threshold, here 3."""
     image = np.ma.array([[1.0, 4.0], [2.0, 3.0]], mask=[[False, False], [True, False]])
     monkeypatch.setattr(bg, "corner_background", lambda *_args, **_kwargs: (2.0, 0.5))
 
     mask = lbs.iso_background_mask(image, nT=2)
 
-    assert np.array_equal(np.ma.filled(mask, False), np.array([[True, False], [False, False]]))
+    assert np.array_equal(np.ma.filled(mask, False), np.array([[True, False], [False, True]]))
 
 
 def test_iso_background_raises_when_threshold_selects_no_pixels(monkeypatch):

@@ -162,7 +162,9 @@ def basic_beam_fit(
     d0_guess = d[i]
     z0_guess = z[i]
     parameter_covariance = np.zeros((3, 3))
-    fit_options = {"x_scale": "jac", "ftol": 1e-12, "xtol": 1e-12, "gtol": 1e-12}
+    # gtol is an absolute limit on the gradient, so with lengths in meters it would
+    # stop the fit of a small beam too early; ftol and xtol are relative
+    fit_options = {"x_scale": "jac", "ftol": 1e-12, "xtol": 1e-12, "gtol": None}
 
     # fit data using SciPy's curve_fit() algorithm
     if z0 is None:

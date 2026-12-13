@@ -301,7 +301,7 @@ def iso_background_mask(image: np.ndarray, corner_fraction: float = 0.035, nT: f
     Return a mask indicating the background pixels in an image.
 
     We estimate the mean and standard deviation using the values in the
-    corners.  All pixel values that fall below the mean+nT*stdev are considered
+    corners.  All pixel values at or below mean+nT*stdev are considered
     unilluminated (background) pixels.
 
     If the image is already masked, only unmasked pixels will be considered
@@ -320,7 +320,7 @@ def iso_background_mask(image: np.ndarray, corner_fraction: float = 0.035, nT: f
     # defined ISO/TR 11146-3:2004, equation 59
     threshold = ave + nT * std
 
-    background_mask = image < threshold
+    background_mask = image <= threshold
 
     return _apply_image_mask(background_mask, image)
 
