@@ -51,7 +51,7 @@ def changelog_problem(version: str) -> str | None:
     heading = match.group(1).strip() if match else ""
     dated = re.fullmatch(re.escape(version) + r" \((\d{4}-\d{2}-\d{2})\)", heading)
     if dated is None:
-        return f'the first CHANGELOG.rst section is "{heading}", not "{version} (YYYY-MM-DD)"'
+        return f'CHANGELOG.rst starts with "{heading}", but __version__ needs "{version} (YYYY-MM-DD)"'
     try:
         date.fromisoformat(dated.group(1))
     except ValueError:
@@ -60,23 +60,20 @@ def changelog_problem(version: str) -> str | None:
 
 
 def main() -> None:
-    """Report every problem, and exit with an error if there are any."""
+    """Exit with an error at the first problem; the changelog is only compared with a new version."""
     version = package_version()
-    problems = []
+    where = f"__version__ in {REPO}/__init__.py"
 
     current = parse(version)
-    newest = max(released_versions(), default=(0, 0, 0))
     if current is None:
-        problems.append(f"__version__ is {version}, which is not X.Y.Z")
-    elif current <= newest:
-        problems.append(f"__version__ is {version}, but {'.'.join(map(str, newest))} is already tagged")
+        sys.exit(f"❌ {where} is {version}, which is not X.Y.Z")
+    newest = max(released_versions(), default=(0, 0, 0))
+    if current <= newest:
+        sys.exit(f"❌ {where} is {version}, but {'.'.join(map(str, newest))} is already released; increase it")
 
     problem = changelog_problem(version)
     if problem is not None:
-        problems.append(problem)
-
-    if problems:
-        sys.exit("\n".join(f"❌ {text}" for text in problems))
+        sys.exit(f"❌ {problem}")
     print(f"✅ {version} is ready to release")
 
 
