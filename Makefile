@@ -26,10 +26,16 @@ REMOTE          := origin
 HOST            := 127.0.0.1
 PORT            := 8000
 
+# the wheel is tested on the oldest supported Python and on PY_VERSION
+DIST_PYTHONS    := 3.11 $(PY_VERSION)
+VERSION         := $(shell sed -n 's/^__version__ = "\(.*\)"/\1/p' $(PACKAGE)/__init__.py)
+WHEEL           := dist/$(PACKAGE)-$(VERSION)-py3-none-any.whl
+DIST_FILES      := $(WHEEL) dist/$(PACKAGE)-$(VERSION).tar.gz
+
 PYTEST_OPTS     :=
 SPHINX_OPTS     := -T -E -b html -d $(DOCS_DIR)/_build/doctrees -D language=en
-PYLINT_TARGETS  := $(PACKAGE)/*.py tests/*.py .github/scripts/update_citation.py docs/conf.py
-BLACK_TARGETS   := $(PACKAGE) tests .github/scripts/update_citation.py docs/conf.py
+PYLINT_TARGETS  := $(PACKAGE)/*.py tests/*.py .github/scripts/*.py docs/conf.py
+BLACK_TARGETS   := $(PACKAGE) tests .github/scripts/*.py docs/conf.py
 PYREFLY_OPTS    := --error unnecessary-type-conversion
 PYREFLY_TARGETS := $(PACKAGE) tests
 YAML_TARGETS    := .github/workflows/citation.yaml .github/workflows/pypi.yaml .github/workflows/test.yaml .readthedocs.yaml
@@ -49,6 +55,7 @@ help:
 	@echo "  coverage       - Run pytest with package coverage reporting"
 	@echo "  test           - Run pytest on python files"
 	@echo "  note-test      - Test all notebooks for errors"
+	@echo "  physverify     - Check results against references from the physics"
 	@echo ""
 	@echo "Lint Targets:"
 	@echo "  lint           - Run ruff, black, pylint, and pyrefly checks"
@@ -60,6 +67,8 @@ help:
 	@echo ""
 	@echo "Packaging Targets:"
 	@echo "  rcheck         - Distribution release checks"
+	@echo "  release-check  - Check that the version and changelog are ready"
+	@echo "  dist-check     - Check package metadata and test the built wheel"
 	@echo "  manifest-check - Validate MANIFEST"
 	@echo "  pyroma-check   - Validate overall packaging"
 	@echo "  rst-check      - Validate all RST files"
@@ -98,6 +107,10 @@ coverage:
 .PHONY: note-test
 note-test:
 	$(RUN) pytest --verbose tests/test_all_notebooks.py
+
+.PHONY: physverify
+physverify:
+	$(RUN) --group dev pytest --verbose tests/test_physverify.py
 
 .PHONY: html
 html:
@@ -150,22 +163,41 @@ manifest-check:
 pyroma-check:
 	$(RUN) pyroma -d .
 
+# Needs dist/ from `make dist` or `make lite`.  -P keeps the source directory off
+# sys.path, so the tests import the installed wheel and not the working copy.
+.PHONY: dist-check
+dist-check:
+	@test -f "$(WHEEL)" || { echo "❌ $(WHEEL) not found; run 'make dist' first"; exit 1; }
+	$(RUN) twine check --strict $(DIST_FILES)
+	@set -e; for v in $(DIST_PYTHONS); do \
+	  echo "==> Testing $(WHEEL) with Python $$v"; \
+	  $(UV) run --isolated --no-project --python $$v --with "$(WHEEL)" --with pytest --with imageio \
+	    python -P -m pytest -q tests --ignore=tests/test_all_notebooks.py; \
+	done
+
+.PHONY: release-check
+release-check:
+	@$(UV) run --no-project python .github/scripts/release_check.py
+
+# release-check is first so that a forgotten version or changelog date stops the
+# run before realclean deletes .venv; after that, the fastest checks come first.
+# `lite` also builds the sdist and wheel that dist-check tests.
 .PHONY: rcheck
 rcheck:
 	@echo "Running all release checks..."
+	@$(MAKE) release-check
 	@$(MAKE) realclean
-	@$(MAKE) ruff-check
-	@$(MAKE) black-check
-	@$(MAKE) pyrefly-check
-	@$(MAKE) pylint-check
+	@$(MAKE) venv
+	@$(MAKE) lint
 	@$(MAKE) yaml-check
 	@$(MAKE) rst-check
 	@$(MAKE) manifest-check
 	@$(MAKE) pyroma-check
-	@$(MAKE) html
+	@$(MAKE) coverage
+	@$(MAKE) physverify
+	@$(MAKE) html SPHINX_OPTS="$(SPHINX_OPTS) -W --keep-going"
 	@$(MAKE) lite
-	@$(MAKE) dist
-	@$(MAKE) test
+	@$(MAKE) dist-check
 	@$(MAKE) note-test
 	@echo "✅ Release checks complete"
 

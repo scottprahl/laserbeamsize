@@ -90,6 +90,7 @@ dev = [
   # Release / packaging checks
   "build",
   "check-manifest",
+  "twine",
   # setuptools is not listed: check-manifest and pyroma both require it, and the
   # backend is installed by build isolation, so an explicit pin adds nothing
   "libarchive-c",
@@ -116,7 +117,7 @@ Homepage = "https://github.com/scottprahl/laserbeamsize"
 Documentation = "https://laserbeamsize.readthedocs.io"
 Source = "https://github.com/scottprahl/laserbeamsize"
 Tracker = "https://github.com/scottprahl/laserbeamsize/issues"
-Changelog = "https://github.com/scottprahl/laserbeamsize/blob/main/docs/CHANGELOG.rst"
+Changelog = "https://github.com/scottprahl/laserbeamsize/blob/main/CHANGELOG.rst"
 
 [tool.ruff]
 line-length = 120

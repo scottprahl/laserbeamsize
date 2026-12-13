@@ -1,8 +1,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+2.6.0 (2026-12-13)
+------------------
   * require Python 3.11 or newer; drop support for Python 3.10
   * add support for Python 3.15 and test against 3.11 and 3.15 in CI
   * add a CI coverage job that enforces 100% branch coverage and publishes a
@@ -33,6 +33,14 @@ Unreleased
   * use f-strings instead of % formatting everywhere, which fixes the lint job
     under pylint 4.2, and enable the consider-using-f-string check
   * check for the expected beam_size() warning in the two noisiest gaussian tests
+  * add a make physverify target and run it as part of make rcheck
+  * add make release-check, which checks that the version is new and that the
+    changelog has a dated entry for it
+  * add make dist-check, which checks the package metadata and runs the tests
+    against the built wheel
+  * reorder make rcheck to run the fastest checks first, build the package once,
+    require 100% coverage, and treat documentation warnings as errors
+  * fix the changelog link shown on PyPI
 
 2.5.0 (2026-07-28)
 ------------------
