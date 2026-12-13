@@ -30,6 +30,8 @@ Unreleased
   * correct the description of the radius of curvature in curvature()
   * use iso_noise=False in the README beam_size() and plot_image_analysis()
     examples and regenerate the README images
+  * use f-strings instead of % formatting everywhere, which fixes the lint job
+    under pylint 4.2, and enable the consider-using-f-string check
 
 2.5.0 (2026-07-28)
 ------------------

@@ -176,7 +176,6 @@ disable = [
     "too-many-locals",
     "too-many-arguments",
     "too-many-positional-arguments",
-    "consider-using-f-string",
     "too-many-statements",
     "duplicate-code",
     "too-many-branches",

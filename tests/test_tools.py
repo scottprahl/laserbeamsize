@@ -373,7 +373,7 @@ def test_every_documented_ntype_actually_adds_noise(ntype):
     """Each name in NOISE_TYPES must be accepted and must perturb the image."""
     noisy = create_test_image(40, 40, 20, 20, 10, 10, 0, noise=10, ntype=ntype, rng=0)
     clean = create_test_image(40, 40, 20, 20, 10, 10, 0, noise=0)
-    assert not np.array_equal(noisy, clean), "ntype=%s added no noise" % ntype
+    assert not np.array_equal(noisy, clean), f"ntype={ntype} added no noise"
 
 
 def test_negative_noise_is_rejected():

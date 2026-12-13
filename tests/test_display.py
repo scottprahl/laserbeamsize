@@ -54,7 +54,7 @@ def test_plot_beam_diagram_uses_a_single_axes():
     lbs.plot_beam_diagram()
 
     figure = plt.gcf()
-    assert len(figure.axes) == 1, "expected one axes, got %d" % len(figure.axes)
+    assert len(figure.axes) == 1, f"expected one axes, got {len(figure.axes)}"
 
     axis = figure.axes[0]
     assert len(axis.lines) >= 4, "the diagram was drawn on a different axes"

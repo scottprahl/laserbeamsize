@@ -460,7 +460,7 @@ def iso_background(image: np.ndarray, corner_fraction: float = 0.035, nT: float 
     unilluminated = image[image <= threshold]
 
     if len(unilluminated) == 0:
-        raise ValueError("est bkgnd=%.2f stdev=%.2f. No values in image are <= %.2f." % (ave, std, threshold))
+        raise ValueError(f"est bkgnd={ave:.2f} stdev={std:.2f}. No values in image are <= {threshold:.2f}.")
 
     mean = np.mean(unilluminated)
     stdev = np.std(unilluminated)

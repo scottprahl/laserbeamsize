@@ -378,8 +378,8 @@ def M2_fit(
     if n_focal + n_outer < 10 or n_focal < 4 or n_outer < 4:
         warnings.warn(
             "Invalid distribution of measurements for ISO 11146: "
-            "%d points within 1 Rayleigh distance, "
-            "%d points greater than 2 Rayleigh distances" % (n_focal, n_outer),
+            f"{n_focal} points within 1 Rayleigh distance, "
+            f"{n_outer} points greater than 2 Rayleigh distances",
             UserWarning,
             stacklevel=2,
         )
@@ -434,17 +434,17 @@ def M2_string(params: npt.NDArray[np.floating], errors: npt.NDArray[np.floating]
     BPP, BPP_std = beam_parameter_product(Theta, d0, Theta_std, d0_std)
 
     s = ""
-    s += "       M^2 = %.2f ± %.2f\n" % (M2, M2_std)
+    s += f"       M^2 = {M2:.2f} ± {M2_std:.2f}\n"
     s += "\n"
-    s += "       d_0 = %.0f ± %.0f µm\n" % (d0 * 1e6, d0_std * 1e6)
-    s += "       w_0 = %.0f ± %.0f µm\n" % (d0 / 2 * 1e6, d0_std / 2 * 1e6)
+    s += f"       d_0 = {d0 * 1e6:.0f} ± {d0_std * 1e6:.0f} µm\n"
+    s += f"       w_0 = {d0 / 2 * 1e6:.0f} ± {d0_std / 2 * 1e6:.0f} µm\n"
     s += "\n"
-    s += "       z_0 = %.0f ± %.0f mm\n" % (z0 * 1e3, z0_std * 1e3)
-    s += "       z_R = %.0f ± %.0f mm\n" % (zR * 1e3, zR_std * 1e3)
+    s += f"       z_0 = {z0 * 1e3:.0f} ± {z0_std * 1e3:.0f} mm\n"
+    s += f"       z_R = {zR * 1e3:.0f} ± {zR_std * 1e3:.0f} mm\n"
     s += "\n"
-    s += "     Theta = %.2f ± %.2f mrad\n" % (Theta * 1e3, Theta_std * 1e3)
+    s += f"     Theta = {Theta * 1e3:.2f} ± {Theta_std * 1e3:.2f} mrad\n"
     s += "\n"
-    s += "       BPP = %.2f ± %.2f mm mrad\n" % (BPP * 1e6, BPP_std * 1e6)
+    s += f"       BPP = {BPP * 1e6:.2f} ± {BPP_std * 1e6:.2f} mm mrad\n"
     return s
 
 
@@ -589,41 +589,35 @@ def M2_report(
 
     def _format_stats(tag, svals):
         s = ""
-        s += "Beam Propagation Ratio%s\n" % tag
-        s += "        M2 = %.2f ± %.2f\n" % (svals["M2"], svals["M2_std"])
-        s += "       M2x = %.2f ± %.2f\n" % (svals["M2x"], svals["M2x_std"])
-        s += "       M2y = %.2f ± %.2f\n" % (svals["M2y"], svals["M2y_std"])
+        s += f"Beam Propagation Ratio{tag}\n"
+        s += f"        M2 = {svals['M2']:.2f} ± {svals['M2_std']:.2f}\n"
+        s += f"       M2x = {svals['M2x']:.2f} ± {svals['M2x_std']:.2f}\n"
+        s += f"       M2y = {svals['M2y']:.2f} ± {svals['M2y_std']:.2f}\n"
 
-        s += "Beam waist diameter%s\n" % tag
-        s += "        d0 = %.0f ± %.0f µm\n" % (svals["d0"] * 1e6, svals["d0_std"] * 1e6)
-        s += "       d0x = %.0f ± %.0f µm\n" % (svals["d0x"] * 1e6, svals["d0x_std"] * 1e6)
-        s += "       d0y = %.0f ± %.0f µm\n" % (svals["d0y"] * 1e6, svals["d0y_std"] * 1e6)
+        s += f"Beam waist diameter{tag}\n"
+        s += f"        d0 = {svals['d0'] * 1e6:.0f} ± {svals['d0_std'] * 1e6:.0f} µm\n"
+        s += f"       d0x = {svals['d0x'] * 1e6:.0f} ± {svals['d0x_std'] * 1e6:.0f} µm\n"
+        s += f"       d0y = {svals['d0y'] * 1e6:.0f} ± {svals['d0y_std'] * 1e6:.0f} µm\n"
 
-        s += "Beam waist location%s\n" % tag
-        s += "        z0 = %.0f ± %.0f mm\n" % (svals["z0"] * 1e3, svals["z0_std"] * 1e3)
-        s += "       z0x = %.0f ± %.0f mm\n" % (svals["z0x"] * 1e3, svals["z0x_std"] * 1e3)
-        s += "       z0y = %.0f ± %.0f mm\n" % (svals["z0y"] * 1e3, svals["z0y_std"] * 1e3)
+        s += f"Beam waist location{tag}\n"
+        s += f"        z0 = {svals['z0'] * 1e3:.0f} ± {svals['z0_std'] * 1e3:.0f} mm\n"
+        s += f"       z0x = {svals['z0x'] * 1e3:.0f} ± {svals['z0x_std'] * 1e3:.0f} mm\n"
+        s += f"       z0y = {svals['z0y'] * 1e3:.0f} ± {svals['z0y_std'] * 1e3:.0f} mm\n"
 
-        s += "Rayleigh Length%s\n" % tag
-        s += "        zR = %.0f ± %.0f mm\n" % (svals["zR"] * 1e3, svals["zR_std"] * 1e3)
-        s += "       zRx = %.0f ± %.0f mm\n" % (svals["zRx"] * 1e3, svals["zRx_std"] * 1e3)
-        s += "       zRy = %.0f ± %.0f mm\n" % (svals["zRy"] * 1e3, svals["zRy_std"] * 1e3)
+        s += f"Rayleigh Length{tag}\n"
+        s += f"        zR = {svals['zR'] * 1e3:.0f} ± {svals['zR_std'] * 1e3:.0f} mm\n"
+        s += f"       zRx = {svals['zRx'] * 1e3:.0f} ± {svals['zRx_std'] * 1e3:.0f} mm\n"
+        s += f"       zRy = {svals['zRy'] * 1e3:.0f} ± {svals['zRy_std'] * 1e3:.0f} mm\n"
 
-        s += "Divergence Angle%s\n" % tag
-        s += "     theta = %.2f ± %.2f milliradians\n" % (svals["Theta"] * 1e3, svals["Theta_std"] * 1e3)
-        s += "   theta_x = %.2f ± %.2f milliradians\n" % (
-            svals["Thetax"] * 1e3,
-            svals["Thetax_std"] * 1e3,
-        )
-        s += "   theta_y = %.2f ± %.2f milliradians\n" % (
-            svals["Thetay"] * 1e3,
-            svals["Thetay_std"] * 1e3,
-        )
+        s += f"Divergence Angle{tag}\n"
+        s += f"     theta = {svals['Theta'] * 1e3:.2f} ± {svals['Theta_std'] * 1e3:.2f} milliradians\n"
+        s += f"   theta_x = {svals['Thetax'] * 1e3:.2f} ± {svals['Thetax_std'] * 1e3:.2f} milliradians\n"
+        s += f"   theta_y = {svals['Thetay'] * 1e3:.2f} ± {svals['Thetay_std'] * 1e3:.2f} milliradians\n"
 
-        s += "Beam parameter product%s\n" % tag
-        s += "       BPP = %.2f ± %.2f mm * mrad\n" % (svals["BPP"] * 1e6, svals["BPP_std"] * 1e6)
-        s += "     BPP_x = %.2f ± %.2f mm * mrad\n" % (svals["BPPx"] * 1e6, svals["BPPx_std"] * 1e6)
-        s += "     BPP_y = %.2f ± %.2f mm * mrad\n" % (svals["BPPy"] * 1e6, svals["BPPy_std"] * 1e6)
+        s += f"Beam parameter product{tag}\n"
+        s += f"       BPP = {svals['BPP'] * 1e6:.2f} ± {svals['BPP_std'] * 1e6:.2f} mm * mrad\n"
+        s += f"     BPP_x = {svals['BPPx'] * 1e6:.2f} ± {svals['BPPx_std'] * 1e6:.2f} mm * mrad\n"
+        s += f"     BPP_y = {svals['BPPy'] * 1e6:.2f} ± {svals['BPPy_std'] * 1e6:.2f} mm * mrad\n"
         return s
 
     tag = ""

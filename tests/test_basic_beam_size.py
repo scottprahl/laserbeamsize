@@ -37,7 +37,7 @@ def run_test(
     rp = np.degrees(result_phi)
 
     if interactive:
-        plt.title("result=%.1f° expected=%.1f°" % (rp, erp))
+        plt.title(f"result={rp:.1f}° expected={erp:.1f}°")
         plt.imshow(test_img)
         assert result_dy is not None
         x, y = lbs.image_tools.ellipse_arrays(result_xc, result_yc, result_dx, result_dy, result_phi)

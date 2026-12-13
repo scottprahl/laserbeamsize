@@ -254,7 +254,7 @@ def _setup_scale_and_labels(pixel_size: float | None, units: str) -> tuple[float
         scale = pixel_size
         unit_str = units
 
-    label = "Distance from Center [%s]" % unit_str
+    label = f"Distance from Center [{unit_str}]"
     return scale, label, unit_str
 
 
@@ -598,7 +598,7 @@ def plot_image_analysis(
     plt.clim(min_, max_)
     plt.xlabel("Position [px]")
     plt.ylabel("Position [px]")
-    plt.title(title + ", center at (%.0f, %.0f) px" % (xc_px, yc_px))
+    plt.title(title + f", center at ({xc_px:.0f}, {yc_px:.0f}) px")
 
     # working image
     plt.subplot(2, 2, 2)
@@ -659,10 +659,10 @@ def plot_image_analysis(
     # double arrow and label
     plt.annotate("", (-r_major_s, base_e2), (r_major_s, base_e2), arrowprops={"arrowstyle": "<->"})
     if r_major_s < max(s_major_px) * scale / 2:
-        plt.text(r_major_s, base_e2, "  $d_{major}$=%.0f %s" % (2 * r_major_s, units_str), va="center", ha="left")
+        plt.text(r_major_s, base_e2, f"  $d_{{major}}$={2 * r_major_s:.0f} {units_str}", va="center", ha="left")
     else:
-        plt.text(0, 1.1 * base_e2, "$d_{major}$=%.0f %s" % (2 * r_major_s, units_str), va="bottom", ha="center")
-    plt.xlabel("Distance from Center [%s]" % units_str)
+        plt.text(0, 1.1 * base_e2, f"$d_{{major}}$={2 * r_major_s:.0f} {units_str}", va="bottom", ha="center")
+    plt.xlabel(f"Distance from Center [{units_str}]")
     plt.ylabel("Pixel Value")
     plt.title("Major Axis")
     plt.ylim(z_min, z_max)
@@ -680,15 +680,15 @@ def plot_image_analysis(
             plt.text(
                 r_minor_s,
                 base_e2,
-                "  $d_{minor}$=%.0f %s" % (2 * r_minor_s, units_str),
+                f"  $d_{{minor}}$={2 * r_minor_s:.0f} {units_str}",
                 va="center",
                 ha="left",
             )
         else:
-            plt.text(0, 1.1 * base_e2, "$d_{minor}$=%.0f %s" % (2 * r_minor_s, units_str), va="bottom", ha="center")
+            plt.text(0, 1.1 * base_e2, f"$d_{{minor}}$={2 * r_minor_s:.0f} {units_str}", va="bottom", ha="center")
 
         plt.text(0, bkgnd + a_minor, "  Gaussian Fit")
-        plt.xlabel("Distance from Center [%s]" % units_str)
+        plt.xlabel(f"Distance from Center [{units_str}]")
         plt.ylabel("Pixel Value")
         plt.title("Minor Axis")
         plt.ylim(z_min, z_max)

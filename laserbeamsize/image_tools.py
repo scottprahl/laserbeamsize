@@ -469,7 +469,7 @@ def create_test_image(
         raise ValueError("the angle phi should be in radians!")
 
     if ntype not in NOISE_TYPES:
-        raise ValueError("ntype must be one of %s, not '%s'" % (", ".join(NOISE_TYPES), ntype))
+        raise ValueError(f"ntype must be one of {', '.join(NOISE_TYPES)}, not '{ntype}'")
 
     if noise < 0:
         raise ValueError("noise must be non-negative")
@@ -480,8 +480,8 @@ def create_test_image(
     scale = max_value - 3 * noise
     if scale <= 0:
         raise ValueError(
-            "noise=%g leaves no room for the beam when max_value=%g; "
-            "noise must be less than max_value/3=%g" % (noise, max_value, max_value / 3)
+            f"noise={noise:g} leaves no room for the beam when max_value={max_value:g}; "
+            f"noise must be less than max_value/3={max_value / 3:g}"
         )
 
     rx = d_major / 2
@@ -649,7 +649,7 @@ def crop_image_to_integration_rect(
     if cropped is None or new_xc is None or new_yc is None:
         raise ValueError(
             "crop_image_to_integration_rect: resulting crop is too small "
-            "(d_major=%.1f, d_minor=%.1f px, mask_diameters=%d)" % (d_major, d_minor, mask_diameters)
+            f"(d_major={d_major:.1f}, d_minor={d_minor:.1f} px, mask_diameters={mask_diameters:g})"
         )
     return cropped, new_xc, new_yc
 

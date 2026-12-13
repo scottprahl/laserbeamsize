@@ -258,10 +258,10 @@ def test_m2_report_with_focus_and_minor_uses_iso_artificial_to_original():
     opx, oex = lbs.artificial_to_original(px, ex, f)
     opy, oey = lbs.artificial_to_original(py, ey, f)
 
-    expected_d0x = "       d0x = %.0f ± %.0f µm" % (opx[0] * 1e6, oex[0] * 1e6)
-    expected_d0y = "       d0y = %.0f ± %.0f µm" % (opy[0] * 1e6, oey[0] * 1e6)
-    expected_z0x = "       z0x = %.0f ± %.0f mm" % (opx[1] * 1e3, oex[1] * 1e3)
-    expected_theta_x = "   theta_x = %.2f ± %.2f milliradians" % (opx[2] * 1e3, oex[2] * 1e3)
+    expected_d0x = f"       d0x = {opx[0] * 1e6:.0f} ± {oex[0] * 1e6:.0f} µm"
+    expected_d0y = f"       d0y = {opy[0] * 1e6:.0f} ± {oey[0] * 1e6:.0f} µm"
+    expected_z0x = f"       z0x = {opx[1] * 1e3:.0f} ± {oex[1] * 1e3:.0f} mm"
+    expected_theta_x = f"   theta_x = {opx[2] * 1e3:.2f} ± {oex[2] * 1e3:.2f} milliradians"
 
     assert expected_d0x in report
     assert expected_d0y in report

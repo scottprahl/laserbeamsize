@@ -91,13 +91,13 @@ def _fit_plot(
     plt.ylabel("")
 
     tax = plt.gca().transAxes
-    plt.text(0.05, 0.30, "$M^2$ = %.2f±%.2f " % (M2, M2_std), transform=tax)
-    plt.text(0.05, 0.25, "$d_0$ = %.0f±%.0f µm" % (d0 * 1e6, d0_std * 1e6), transform=tax)
-    plt.text(0.05, 0.15, "$z_0$  = %.0f±%.0f mm" % (z0 * 1e3, z0_std * 1e3), transform=tax)
-    plt.text(0.05, 0.10, "$z_R$  = %.0f±%.0f mm" % (zR * 1e3, zR_std * 1e3), transform=tax)
+    plt.text(0.05, 0.30, f"$M^2$ = {M2:.2f}±{M2_std:.2f} ", transform=tax)
+    plt.text(0.05, 0.25, f"$d_0$ = {d0 * 1e6:.0f}±{d0_std * 1e6:.0f} µm", transform=tax)
+    plt.text(0.05, 0.15, f"$z_0$  = {z0 * 1e3:.0f}±{z0_std * 1e3:.0f} mm", transform=tax)
+    plt.text(0.05, 0.10, f"$z_R$  = {zR * 1e3:.0f}±{zR_std * 1e3:.0f} mm", transform=tax)
     Theta_ = Theta * 1e3
     Theta_std_ = Theta_std * 1e3
-    plt.text(0.05, 0.05, r"$\Theta$  = %.2f±%.2f mrad" % (Theta_, Theta_std_), transform=tax)
+    plt.text(0.05, 0.05, rf"$\Theta$  = {Theta_:.2f}±{Theta_std_:.2f} mrad", transform=tax)
 
     plt.axvline(z0 * 1e3, color="black", lw=1)
     plt.axvspan((z0 - zR) * 1e3, (z0 + zR) * 1e3, color="cyan", alpha=0.3)
@@ -322,7 +322,7 @@ def M2_radius_plot(
 
     # xticks along top axis
     ticks = [(i * zR) * 1e3 for i in range(int((zmin - z0) / zR), int((zmax - z0) / zR) + 1)]
-    ticklabels1 = ["%.0f" % (tick_mm + z0 * 1e3) for tick_mm in ticks]
+    ticklabels1 = [f"{tick_mm + z0 * 1e3:.0f}" for tick_mm in ticks]
     ticklabels2: list[str] = []
     for i in range(int((zmin - z0) / zR), int((zmax - z0) / zR) + 1):
         if i == 0:
@@ -332,7 +332,7 @@ def M2_radius_plot(
         elif i == 1:
             ticklabels2.append(r"$z_R$")
         else:
-            ticklabels2.append(r"%d$z_R$" % i)
+            ticklabels2.append(rf"{i}$z_R$")
     ax1 = plt.gca()
     ax2 = ax1.twiny()
 
@@ -352,13 +352,13 @@ def M2_radius_plot(
     # usual labels for graph
     ax1.set_xlabel("Axial Location (mm)", fontsize=14)
     ax1.set_ylabel("Beam radius (µm)", fontsize=14)
-    title = r"$w_0=d_0/2$=%.0f±%.0fµm,  " % (d0 / 2 * 1e6, d0_std / 2 * 1e6)
-    title += r"$M^2$ = %.2f±%.2f,  " % (M2, M2_std)
-    title += r"$\lambda$=%.0f nm" % (lambda0 * 1e9)
+    title = rf"$w_0=d_0/2$={d0 / 2 * 1e6:.0f}±{d0_std / 2 * 1e6:.0f}µm,  "
+    title += rf"$M^2$ = {M2:.2f}±{M2_std:.2f},  "
+    title += rf"$\lambda$={lambda0 * 1e9:.0f} nm"
     plt.title(title, fontsize=16)
 
     # show the divergence angle
-    s = r"$\Theta$  = %.2f±%.2f mrad" % (Theta * 1e3, Theta_std * 1e3)
+    s = rf"$\Theta$  = {Theta * 1e3:.2f}±{Theta_std * 1e3:.2f} mrad"
     plt.text(2 * zR * 1e3, 0, s, ha="left", va="center", fontsize=16)
     arc_x = 1.5 * zR * 1e3
     arc_y = 1.5 * zR * np.tan(Theta / 2) * 1e6
@@ -460,7 +460,7 @@ def M2_focus_plot(w0: float, lambda0: float, f: float, z0: float, M2: float = 1)
 
     plt.xlabel("Axial Position Relative to Lens (mm)")
     plt.ylabel("Beam Radius (microns)")
-    title = "$w_0$=%.0fµm, $z_0$=%.0fmm, " % (w0 * 1e6, z0 * 1e3)
-    title += "$w_0'$=%.0fµm, $z_0'$=%.0fmm, " % (w0_after * 1e6, z0_after * 1e3)
-    title += "$z_R'$=%.0fmm" % (zR_after * 1e3)
+    title = f"$w_0$={w0 * 1e6:.0f}µm, $z_0$={z0 * 1e3:.0f}mm, "
+    title += f"$w_0'$={w0_after * 1e6:.0f}µm, $z_0'$={z0_after * 1e3:.0f}mm, "
+    title += f"$z_R'$={zR_after * 1e3:.0f}mm"
     plt.title(title)

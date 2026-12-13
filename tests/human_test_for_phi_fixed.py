@@ -32,49 +32,49 @@ beam = lbs.create_test_image(h, v, xc, yc, d_major, d_minor, phi_true)
 
 print()
 print(" x_center  y_center  d_major   d_minor   ɸ_fixed    ɸ_calc")
-print("%8.2f  %8.2f  %8.2f  %8.2f            %8.2f° --- truth" % (250, 250, 150, 100, np.degrees(phi_true)))
+print(f"  250.00    250.00    150.00    100.00            {np.degrees(phi_true):8.2f}° --- truth")
 print("-------------------------------------------------------------------------------------")
 
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f       None %8.2f° --- default fit for angle "
-    % (xc, yc, d_major, d_minor, np.degrees(phi_calc))
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"     None {np.degrees(phi_calc):8.2f}° --- default fit for angle "
 )
 
 phi_fixed = phi_true + np.radians(0)
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam, fixed_phi=phi_fixed)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f  %8.2f° %8.2f° --- should match"
-    % (xc, yc, d_major, d_minor, np.degrees(phi_fixed), np.degrees(phi_calc))
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"{np.degrees(phi_fixed):8.2f}° {np.degrees(phi_calc):8.2f}° --- should match"
 )
 equiv_d = equivalent_diameter(d_major, d_minor)
 
 phi_fixed = phi_true + np.radians(90)
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam, fixed_phi=phi_fixed)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f  %8.2f° %8.2f° --- d_major=d_minor≈%.1f"
-    % (xc, yc, d_major, d_minor, np.degrees(phi_fixed), np.degrees(phi_calc), equiv_d)
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"{np.degrees(phi_fixed):8.2f}° {np.degrees(phi_calc):8.2f}° --- d_major=d_minor≈{equiv_d:.1f}"
 )
 
 phi_fixed = phi_true + np.radians(-90)
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam, fixed_phi=phi_fixed)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f  %8.2f° %8.2f° --- d_major=d_minor≈%.1f"
-    % (xc, yc, d_major, d_minor, np.degrees(phi_fixed), np.degrees(phi_calc), equiv_d)
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"{np.degrees(phi_fixed):8.2f}° {np.degrees(phi_calc):8.2f}° --- d_major=d_minor≈{equiv_d:.1f}"
 )
 
 phi_fixed = phi_true + np.radians(45)
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam, fixed_phi=phi_fixed)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f  %8.2f° %8.2f° --- d_major=d_minor≈%.1f"
-    % (xc, yc, d_major, d_minor, np.degrees(phi_fixed), np.degrees(phi_calc), equiv_d)
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"{np.degrees(phi_fixed):8.2f}° {np.degrees(phi_calc):8.2f}° --- d_major=d_minor≈{equiv_d:.1f}"
 )
 
 phi_fixed = phi_true + np.radians(-45)
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam, fixed_phi=phi_fixed)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f  %8.2f° %8.2f° --- d_major=d_minor≈%.1f"
-    % (xc, yc, d_major, d_minor, np.degrees(phi_fixed), np.degrees(phi_calc), equiv_d)
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"{np.degrees(phi_fixed):8.2f}° {np.degrees(phi_calc):8.2f}° --- d_major=d_minor≈{equiv_d:.1f}"
 )
 
 h = 600
@@ -88,47 +88,47 @@ beam = lbs.create_test_image(h, v, xc, yc, d_major, d_minor, phi_true)
 
 print()
 print(" x_center  y_center  d_major   d_minor   ɸ_fixed    ɸ_calc")
-print("%8.2f  %8.2f  %8.2f  %8.2f            %8.2f° --- truth" % (250, 350, 150, 100, np.degrees(phi_true)))
+print(f"  250.00    350.00    150.00    100.00            {np.degrees(phi_true):8.2f}° --- truth")
 print("-------------------------------------------------------------------------------------")
 
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f       None %8.2f° --- default fit for angle "
-    % (xc, yc, d_major, d_minor, np.degrees(phi_calc))
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"     None {np.degrees(phi_calc):8.2f}° --- default fit for angle "
 )
 
 phi_fixed = phi_true + np.radians(0)
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam, fixed_phi=phi_fixed)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f  %8.2f° %8.2f° --- should match"
-    % (xc, yc, d_major, d_minor, np.degrees(phi_fixed), np.degrees(phi_calc))
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"{np.degrees(phi_fixed):8.2f}° {np.degrees(phi_calc):8.2f}° --- should match"
 )
 equiv_d = equivalent_diameter(d_major, d_minor)
 
 phi_fixed = phi_true + np.radians(90)
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam, fixed_phi=phi_fixed)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f  %8.2f° %8.2f° --- major/minor swapped"
-    % (xc, yc, d_major, d_minor, np.degrees(phi_fixed), np.degrees(phi_calc))
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"{np.degrees(phi_fixed):8.2f}° {np.degrees(phi_calc):8.2f}° --- major/minor swapped"
 )
 
 phi_fixed = phi_true + np.radians(-90)
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam, fixed_phi=phi_fixed)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f  %8.2f° %8.2f° --- major/minor swapped"
-    % (xc, yc, d_major, d_minor, np.degrees(phi_fixed), np.degrees(phi_calc))
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"{np.degrees(phi_fixed):8.2f}° {np.degrees(phi_calc):8.2f}° --- major/minor swapped"
 )
 
 phi_fixed = phi_true + np.radians(45)
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam, fixed_phi=phi_fixed)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f  %8.2f° %8.2f° --- d_major=d_minor≈%.1f"
-    % (xc, yc, d_major, d_minor, np.degrees(phi_fixed), np.degrees(phi_calc), equiv_d)
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"{np.degrees(phi_fixed):8.2f}° {np.degrees(phi_calc):8.2f}° --- d_major=d_minor≈{equiv_d:.1f}"
 )
 
 phi_fixed = phi_true + np.radians(-45)
 xc, yc, d_major, d_minor, phi_calc = beam_size_checked(beam, fixed_phi=phi_fixed)
 print(
-    "%8.2f  %8.2f  %8.2f  %8.2f  %8.2f° %8.2f° --- d_major=d_minor≈%.1f"
-    % (xc, yc, d_major, d_minor, np.degrees(phi_fixed), np.degrees(phi_calc), equiv_d)
+    f"{xc:8.2f}  {yc:8.2f}  {d_major:8.2f}  {d_minor:8.2f}  "
+    f"{np.degrees(phi_fixed):8.2f}° {np.degrees(phi_calc):8.2f}° --- d_major=d_minor≈{equiv_d:.1f}"
 )
