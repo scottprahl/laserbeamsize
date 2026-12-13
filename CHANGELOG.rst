@@ -32,6 +32,7 @@ Unreleased
     examples and regenerate the README images
   * use f-strings instead of % formatting everywhere, which fixes the lint job
     under pylint 4.2, and enable the consider-using-f-string check
+  * check for the expected beam_size() warning in the two noisiest gaussian tests
 
 2.5.0 (2026-07-28)
 ------------------

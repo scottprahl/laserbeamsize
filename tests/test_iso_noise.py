@@ -2,6 +2,7 @@
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pytest
 import laserbeamsize as lbs
 
 interactive = False
@@ -98,9 +99,10 @@ def test_poisson_noise_50a():
 
 # gaussian
 def test_gaussian_noise_20():
-    """Test gaussian noise 20."""
+    """Test gaussian noise 20, which is too noisy to converge with iso_noise=True."""
     noise = 20
-    run_test(400, 400, 200, 200, 100, 50, 0, noise, ntype="gaussian", tol=0.2)
+    with pytest.warns(UserWarning, match="did not converge with iso_noise=True"):
+        run_test(400, 400, 200, 200, 100, 50, 0, noise, ntype="gaussian", tol=0.2)
 
 
 def test_gaussian_noise_20a():
