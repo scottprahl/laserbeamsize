@@ -1,6 +1,22 @@
 Changelog
 =========
 
+2.6.1 (unreleased)
+------------------
+  * move the Makefile targets shared with other packages to common.mk
+  * add make citation and make citation-check, and remove the citation workflow,
+    so that a tagged release contains its own citation
+  * add make html-check, lite-check, and wheel-test-X.Y; make dist-check now only
+    checks the package metadata
+  * run the checks in make rcheck in parallel
+  * publish to PyPI only from a tag, after testing the built wheel
+  * move physverify to the dev extra and run its tests only with make physverify
+    and make rcheck
+  * run the lint and coverage jobs with Python 3.15
+  * add setuptools and nbclient to the dev extra
+  * replace test_all_notebooks.py with a simpler MIT-licensed one
+  * check the formatting of the notebooks with black
+
 2.6.0 (2026-12-13)
 ------------------
   * require Python 3.11 or newer; drop support for Python 3.10

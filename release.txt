@@ -1,35 +1,53 @@
-Releasing a new version
+Releasing a new version (X.Y.Z)
 
-# consider regenerating images using docs/images/readme_images.ipynb
+# 0. consider regenerating the README images
   make readme
-  git commit docs/images/*png -m 'updates to readme images'
+  git commit -m 'update readme images' docs/images/*.png
 
-# run release check
+# 1. set __version__ in laserbeamsize/__init__.py
+
+# 2. make the top entry in CHANGELOG.rst "X.Y.Z (unreleased)"
+#    list any changed results or dropped python versions first
+  git log --oneline $(git describe --tags --abbrev=0)..HEAD
+
+# 3. write version and today's date to CITATION.cff, README.rst, and CHANGELOG.rst
+  make citation
+
+# 4. run all release checks, this also builds the JupyterLite site
+#    it stops if the version is not newer than every tag on github
+#    new files must be added to git first
   make rcheck
 
-# update the version in __init__.py
-  git commit -m 'update version' laserbeamsize/__init__.py
-
-# update jupyterlite pages on github
-  make lite-clean
-  make lite
-  make lite-deploy
-
-# update CHANGELOG.rst  `git shortlog 2.1..HEAD`
-  git commit -m 'update recent changes' CHANGELOG.rst
+# 5. commit so that the tag contains the correct citation
+  git commit -m 'release X.Y.Z' laserbeamsize/__init__.py CITATION.cff README.rst CHANGELOG.rst
   git push
 
-# create release tag on github
-  git tag 2.2.0
-  git push origin 2.2.0
+# 6. make sure that nothing is left uncommitted and that the tests pass on github
+  git status
+  open https://github.com/scottprahl/laserbeamsize/actions
 
-# manually publish release at
-  open https://github.com/scottprahl/laserbeamsize
-  
-# verify action success
-  open https://doi.org/10.5281/zenodo.8346799
+# 7. if today is not the date in CHANGELOG.rst, change the date there by hand and
+#    repeat steps 3 and 5
+
+# 8. deploy the JupyterLite site that rcheck built
+  make lite-deploy
+
+# 9. create release tag on github, it must match __version__
+  git tag X.Y.Z
+  git push origin X.Y.Z
+
+# 10. publish the release and paste in the notes from CHANGELOG.rst
+#     this starts the upload to pypi, which stops if the tag, version,
+#     changelog, and citation do not agree
+  open "https://github.com/scottprahl/laserbeamsize/releases/new?tag=X.Y.Z"
+
+# 11. verify success
+  open https://github.com/scottprahl/laserbeamsize/actions
   open https://pypi.org/project/laserbeamsize/
-  open https://laserbeamsize.readthedocs.io
-  
-# wait for feedstock update
+  open https://app.readthedocs.org/projects/laserbeamsize/builds/
+  open https://doi.org/10.5281/zenodo.8346799
+  open https://scottprahl.github.io/laserbeamsize/
+
+# 12. wait for feedstock update, and check that its minimum python and
+#     dependencies match pyproject.toml
   open https://github.com/conda-forge/laserbeamsize-feedstock

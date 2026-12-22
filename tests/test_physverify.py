@@ -8,8 +8,7 @@ No reference here is taken from the package.  Each one is derived from:
 * [SIEG] Siegman, "Lasers" (1986): the complex beam parameter q, the ABCD law
   q' = (Aq + B)/(Cq + D), and Hermite-Gauss modes, for which M2 = 2m + 1.
 
-The module is skipped unless physverify is installed.  It is in the uv `dev`
-dependency group, so `make test` runs these tests, but CI leaves it out.
+These tests run only locally, with `make physverify` or `make rcheck`.
 """
 
 import math

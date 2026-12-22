@@ -78,6 +78,7 @@ dev = [
   "imageio",
   "requests",
   "pyrefly",
+  "physverify>=0.11",  # tests/test_physverify.py, run locally by make physverify
 
   # Lint / QA
   "ruff",
@@ -91,13 +92,13 @@ dev = [
   "build",
   "check-manifest",
   "twine",
-  # setuptools is not listed: check-manifest and pyroma both require it, and the
-  # backend is installed by build isolation, so an explicit pin adds nothing
+  "setuptools",
   "libarchive-c",
   "pyyaml",
 
   # Notebooks (local JupyterLab workflows)
   "jupyterlab",
+  "nbclient",
   "nbconvert",
   "nbformat",
 ]
@@ -106,11 +107,6 @@ lite = [
   "jupyterlite-core>=0.7,<0.8",
   "jupyterlite-pyodide-kernel>=0.7,<0.8",
 ]
-
-[dependency-groups]
-# uv installs this group by default, but `pip install .[dev]` ignores it and CI
-# sets UV_NO_DEV, so tests/test_physverify.py runs locally and is skipped in CI
-dev = ["physverify==0.11.0"]
 
 [project.urls]
 Homepage = "https://github.com/scottprahl/laserbeamsize"
@@ -138,6 +134,7 @@ ignore = [
   ".yamllint",
   "jupyter_lite_config.json",
   "Makefile",
+  "common.mk",
   "release.txt",
   "requirements-dev.txt",
   "todo",

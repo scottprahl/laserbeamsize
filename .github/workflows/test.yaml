@@ -9,10 +9,6 @@ on:
     branches: [main]
   workflow_dispatch:  # allow manual triggering
 
-env:
-  # leave out the uv `dev` dependency group (physverify), which is local only
-  UV_NO_DEV: "1"
-
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -26,7 +22,7 @@ jobs:
         # no floating major tag exists, so pin the exact release
         uses: astral-sh/setup-uv@v9.0.0
         with:
-          python-version: "3.14"
+          python-version: "3.15"
 
       # Each check runs even if an earlier one failed, so a single run
       # reports every problem instead of stopping at the first.
@@ -69,7 +65,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v9.0.0
         with:
-          python-version: "3.14"
+          python-version: "3.15"
 
       - name: Measure coverage
         run: make coverage
@@ -142,4 +138,6 @@ jobs:
           python -m pip install -e ".[dev]"
 
       - name: Run Python test suite
-        run: python -m pytest tests --ignore=tests/test_all_notebooks.py
+        run: |
+          python -m pytest tests --ignore=tests/test_all_notebooks.py \
+            --ignore=tests/test_physverify.py

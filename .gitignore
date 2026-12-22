@@ -8,6 +8,7 @@ htmlcov/
 .jupyterlite.doit.db
 .gh-pages/
 .lite_src/
+.rcheck/
 .tox/
 .venv/
 
