@@ -6,7 +6,6 @@ PYREFLY_OPTS    := --error unnecessary-type-conversion
 PYREFLY_TARGETS := $(PACKAGE) tests
 WHEEL_TEST_DEPS := pytest imageio
 EXTRA_LINTS     := pyrefly-check
-LITE_STAGE_HOOK := lite-images
 
 include common.mk
 
@@ -14,9 +13,3 @@ include common.mk
 .PHONY: pyrefly-check
 pyrefly-check:
 	$(RUN) pyrefly check $(PYREFLY_OPTS) $(PYREFLY_TARGETS)
-
-# the notebooks read these images
-.PHONY: lite-images
-lite-images:
-	@mkdir -p "$(STAGE_DIR)/images"
-	@cp docs/images/*.png docs/images/*.pgm docs/images/*.tif docs/images/*.npy "$(STAGE_DIR)/images/"

@@ -45,6 +45,8 @@ CHANGELOG_HEADING = re.compile(r"^(\d+\.\d+\.\d+\S*) \(([^)]*)\)\n-+$", re.MULTI
 
 PROSE_YEAR = re.compile(r"(Prahl,\s*S\.\s*\()(\d{4})(\)\.)")
 PROSE_VERSION = re.compile(r"\(Version ([^)]+)\)")
+# only the software entry: a paper that is also cited keeps its own year
+BIBTEX_SOFTWARE = re.compile(r"@software\{.*?^\s*\}", re.DOTALL | re.MULTILINE)
 BIBTEX_KEY_YEAR = re.compile(r"(@software\{\w*?)(\d{4})(\s*,)")  # e.g. @software{package_prahl_2026,
 BIBTEX_YEAR = re.compile(r"(year\s*=\s*\{)(\d{4})(\s*\},)")
 BIBTEX_VERSION = re.compile(r"(version\s*=\s*\{)([^}]+?)(\s*\},)")
@@ -71,7 +73,7 @@ def citation_versions() -> dict[str, str]:
     text = README.read_text(encoding="utf-8")
     for i, m in enumerate(PROSE_VERSION.finditer(text), start=1):
         found[f"README.rst prose citation (Version ...) #{i}"] = m.group(1).strip()
-    for i, m in enumerate(BIBTEX_VERSION.finditer(text), start=1):
+    for i, m in enumerate(BIBTEX_VERSION.finditer("\n".join(BIBTEX_SOFTWARE.findall(text))), start=1):
         found[f"README.rst BibTeX version #{i}"] = m.group(2).strip()
     return found
 
@@ -123,9 +125,14 @@ def update(version: str, date: str) -> None:
     text = README.read_text(encoding="utf-8")
     text = PROSE_YEAR.sub(lambda m: f"{m.group(1)}{year}{m.group(3)}", text)
     text = PROSE_VERSION.sub(f"(Version {version})", text)
-    text = BIBTEX_KEY_YEAR.sub(lambda m: f"{m.group(1)}{year}{m.group(3)}", text)
-    text = BIBTEX_YEAR.sub(lambda m: f"{m.group(1)}{year}{m.group(3)}", text)
-    text = BIBTEX_VERSION.sub(lambda m: f"{m.group(1)}{version}{m.group(3)}", text)
+
+    def update_software(entry: re.Match) -> str:
+        """Return the BibTeX software entry with the new year and version."""
+        text = BIBTEX_KEY_YEAR.sub(lambda m: f"{m.group(1)}{year}{m.group(3)}", entry.group())
+        text = BIBTEX_YEAR.sub(lambda m: f"{m.group(1)}{year}{m.group(3)}", text)
+        return BIBTEX_VERSION.sub(lambda m: f"{m.group(1)}{version}{m.group(3)}", text)
+
+    text = BIBTEX_SOFTWARE.sub(update_software, text)
     README.write_text(text, encoding="utf-8")
     print(f"CITATION.cff and README.rst → version {version}, released {date}")
 

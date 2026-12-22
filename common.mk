@@ -50,6 +50,13 @@ TEST_ARGS       ?= tests --ignore=tests/test_all_notebooks.py --ignore=$(PHYSVER
 WHEEL_TEST_DEPS ?= pytest
 # notebooks to test at once; 0 runs them one at a time, for notebooks that share files
 NOTE_JOBS       ?= 4
+# notebooks for update-notebooks: all but those in .testignore, which may need
+# hardware.  To refresh just one: make update-notebooks NOTEBOOKS=docs/name.ipynb
+TESTIGNORE      := $(shell cat .testignore 2>/dev/null)
+NOTEBOOKS       ?= $(filter-out $(wildcard $(TESTIGNORE) $(addprefix $(DOCS_DIR)/,$(TESTIGNORE))),\
+                   $(wildcard $(DOCS_DIR)/*.ipynb))
+# seconds allowed for each cell, the same as in test_all_notebooks.py
+NB_TIMEOUT      ?= 600
 # lowest coverage that rcheck accepts; empty means use fail_under in pyproject.toml
 COVERAGE_MIN    ?=
 # pytest options for the coverage target only
@@ -68,18 +75,20 @@ RST_API_TARGETS ?= $(DOCS_DIR)/$(PACKAGE).rst
 EXTRA_LINTS     ?=
 
 # --- hooks: names of targets in the Makefile ---
-# extra checks for rcheck, checks to leave out, a target to run before dist is
-# built, and a target that copies more files into $(STAGE_DIR)
+# extra checks for rcheck, checks to leave out, and a target to run before dist
+# is built
 EXTRA_RCHECKS   ?=
 SKIP_RCHECKS    ?=
 RCHECK_PREP     ?=
-LITE_STAGE_HOOK ?=
 
 # --- other differences ---
 # notebooks in docs/ to leave out of the JupyterLite site (names without spaces)
 LITE_SKIP_NOTEBOOKS ?=
 # more files and directories for realclean to remove
 REALCLEAN_PATHS ?=
+
+# files that notebooks may read, copied into the JupyterLite site when they exist
+LITE_DIRS       := $(DOCS_DIR)/images $(DOCS_DIR)/data $(PACKAGE)/data $(PACKAGE)/examples
 
 SPHINX_OPTS     := -T -E -b html -d $(DOCS_DIR)/_build/doctrees -D language=en
 
@@ -90,6 +99,7 @@ help:
 	@echo "  html           - Build Sphinx HTML documentation"
 	@echo "  lab            - Start jupyterlab"
 	@echo "  readme         - Remake the images in the README"
+	@echo "  update-notebooks - Format and re-execute notebooks in place"
 	@echo "  venv           - Install or upgrade all dependencies"
 	@echo ""
 	@echo "Test Targets:"
@@ -171,6 +181,19 @@ coverage:
 note-test:
 	$(RUN) pytest --verbose -n $(NOTE_JOBS) tests/test_all_notebooks.py
 
+# Sphinx does not execute the notebooks, so the outputs saved in them are what
+# readthedocs shows.  Run this after changing a printed value or a plot, then
+# review and commit.  black runs first so that the outputs belong to the formatted
+# source.  record_timing=False omits run times, which would change on every run.
+# Notebooks that use random numbers need a seed to give the same plots every time.
+.PHONY: update-notebooks
+update-notebooks:
+	$(RUN) black $(NOTEBOOKS)
+	$(RUN) jupyter nbconvert --to notebook --execute --inplace \
+	    --ExecutePreprocessor.timeout=$(NB_TIMEOUT) \
+	    --ExecutePreprocessor.record_timing=False $(NOTEBOOKS)
+	@echo "✅ Outputs refreshed; review with 'git diff --stat $(DOCS_DIR)'"
+
 .PHONY: physverify
 physverify:
 	@test -f "$(PHYSVERIFY_TESTS)" || { echo "❌ $(PACKAGE) has no $(PHYSVERIFY_TESTS)"; exit 1; }
@@ -212,7 +235,7 @@ yaml-check:
 rst-check:
 	@$(RUN) rstcheck $(RST_TARGETS)
 ifneq ($(strip $(RST_API_TARGETS)),)
-	@$(RUN) rstcheck --ignore-directives automodapi,automodule $(RST_API_TARGETS)
+	@$(RUN) rstcheck --ignore-directives automodapi,automodule,mermaid $(RST_API_TARGETS)
 endif
 
 .PHONY: ruff-check
@@ -299,9 +322,11 @@ ifneq ($(strip $(LITE_SKIP_NOTEBOOKS)),)
 	$(RM) $(addprefix $(STAGE_DIR)/,$(LITE_SKIP_NOTEBOOKS))
 endif
 	$(RUN) python -m jupyter nbconvert --clear-output --inplace "$(STAGE_DIR)"/*.ipynb
-ifneq ($(strip $(LITE_STAGE_HOOK)),)
-	@$(MAKE) $(LITE_STAGE_HOOK)
-endif
+	@for dir in $(LITE_DIRS); do if [ -d "$$dir" ]; then \
+	  echo "cp -R $$dir"; mkdir -p "$(STAGE_DIR)/$$(basename $$dir)"; \
+	  cp -R "$$dir/." "$(STAGE_DIR)/$$(basename $$dir)"; fi; done
+	@$(RM) "$(STAGE_DIR)"/images/*.py
+	@find "$(STAGE_DIR)" -name '__pycache__' -type d -prune -exec $(RMR) {} +
 
 	@echo "==> Building JupyterLite"
 	@$(RUN_LITE) jupyter lite build \
