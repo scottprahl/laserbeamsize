@@ -16,6 +16,13 @@ Changelog
   * add setuptools and nbclient to the dev extra
   * replace test_all_notebooks.py with a simpler MIT-licensed one
   * check the formatting of the notebooks with black
+  * run the notebooks in make note-test in parallel, and add pytest-xdist to the
+    dev extra
+  * replace release_check.py with check_release.py, which is shared with other
+    packages
+  * make the README images with docs/images/make_readme_images.py instead of a
+    notebook, using local data so that make readme works offline
+  * add crop=True to two README examples to match the images shown
 
 2.6.0 (2026-12-13)
 ------------------

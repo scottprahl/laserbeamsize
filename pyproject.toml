@@ -75,6 +75,7 @@ dev = [
   # Testing
   "pytest",
   "pytest-cov",
+  "pytest-xdist",
   "imageio",
   "requests",
   "pyrefly",

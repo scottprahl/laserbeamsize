@@ -124,7 +124,7 @@ To produce an annotated visual report.
 
 .. code-block:: python
 
-    lbs.plot_image_analysis(beam, iso_noise=False)
+    lbs.plot_image_analysis(beam, iso_noise=False, crop=True)
     plt.show()
 
 Resulting example:
@@ -147,7 +147,7 @@ For example, a TEM\ :sub:`02`\  mode.
 
     data_url = "https://raw.githubusercontent.com/scottprahl/laserbeamsize/main/docs/images/"
     tem02 = iio.imread(data_url + "TEM02_100mm.pgm") >> 4  # 12-bit data stored in 16-bit container
-    lbs.plot_image_analysis(tem02, title="TEM$_{02}$ at z=100 mm", pixel_size=3.75, iso_noise=False)
+    lbs.plot_image_analysis(tem02, title="TEM$_{02}$ at z=100 mm", pixel_size=3.75, iso_noise=False, crop=True)
     plt.show()
 
 Example output:

@@ -4,6 +4,7 @@
 - The first CHANGELOG.rst section must be "X.Y.Z (YYYY-MM-DD)" for that version.
 
 Only the standard library is used, so no environment is needed to run this.
+This file is identical in every repo and comes from the repo-baseline skill.
 """
 
 from __future__ import annotations
@@ -11,11 +12,12 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
+import tomllib
 from datetime import date
 from pathlib import Path
 
-REPO = "laserbeamsize"
 ROOT = Path(__file__).resolve().parents[2]
+REPO = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["name"]
 VERSION = r"(\d+)\.(\d+)\.(\d+)"
 
 

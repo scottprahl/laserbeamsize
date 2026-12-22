@@ -48,6 +48,8 @@ PYTEST_OPTS     ?=
 PHYSVERIFY_TESTS := tests/test_physverify.py
 TEST_ARGS       ?= tests --ignore=tests/test_all_notebooks.py --ignore=$(PHYSVERIFY_TESTS)
 WHEEL_TEST_DEPS ?= pytest
+# notebooks to test at once; 0 runs them one at a time, for notebooks that share files
+NOTE_JOBS       ?= 4
 # lowest coverage that rcheck accepts; empty means use fail_under in pyproject.toml
 COVERAGE_MIN    ?=
 # pytest options for the coverage target only
@@ -55,11 +57,15 @@ COVERAGE_OPTS   ?=
 
 # --- what to lint ---
 BLACK_TARGETS   ?= $(PACKAGE) tests docs .github/scripts
-PYLINT_TARGETS  ?= $(PACKAGE)/*.py tests/*.py .github/scripts/update_citation.py
+PYLINT_TARGETS  ?= $(PACKAGE)/*.py tests/*.py .github/scripts/*.py \
+                   $(wildcard $(DOCS_DIR)/images/*.py)
 YAML_TARGETS    ?= .github/workflows/*.yaml .readthedocs.yaml
 RST_TARGETS     ?= README.rst CHANGELOG.rst $(DOCS_DIR)/index.rst $(DOCS_DIR)/changelog.rst
 # pages that use automodapi or automodule; set to nothing if there are none
 RST_API_TARGETS ?= $(DOCS_DIR)/$(PACKAGE).rst
+
+# more checks for lint and rcheck, defined in the Makefile, such as pyrefly-check
+EXTRA_LINTS     ?=
 
 # --- hooks: names of targets in the Makefile ---
 # extra checks for rcheck, checks to leave out, a target to run before dist is
@@ -83,9 +89,12 @@ help:
 	@echo "  dist           - Build sdist+wheel locally"
 	@echo "  html           - Build Sphinx HTML documentation"
 	@echo "  lab            - Start jupyterlab"
+	@echo "  readme         - Remake the images in the README"
 	@echo "  venv           - Install or upgrade all dependencies"
 	@echo ""
 	@echo "Test Targets:"
+	@echo "  black          - Reformat .py and .ipynb files in place"
+	@echo "  lint           - Run all linters and formatting checks"
 	@echo "  test           - Run pytest on python files"
 	@echo "  coverage       - Run unit tests and report coverage"
 	@echo "  note-test      - Test all notebooks for errors"
@@ -94,13 +103,14 @@ help:
 	@echo "Packaging Targets:"
 	@echo "  citation       - Write version and today's date into citation files and changelog"
 	@echo "  citation-check - Check that citation files and changelog match the version"
+	@echo "  release-check  - Check that the version is newer than every release"
 	@echo "  rcheck         - Run every release check in parallel"
 	@echo "  black-check    - Check formatting with black"
 	@echo "  dist-check     - Check dist/ with twine"
 	@echo "  html-check     - Build docs, failing on any warning"
 	@echo "  wheel-test-X.Y - Test the wheel in dist/ using python X.Y"
 	@echo "  manifest-check - Validate MANIFEST"
-	@echo "  pylint-check   - Lint the package, tests, and citation script"
+	@echo "  pylint-check   - Lint the package, tests, and scripts"
 	@echo "  pyroma-check   - Validate overall packaging"
 	@echo "  rst-check      - Validate all RST files"
 	@echo "  ruff-check     - Lint all .py and .ipynb files"
@@ -143,6 +153,10 @@ lab:
 	@echo "==> Launching JupyterLab with uv-managed environment"
 	$(RUN) python -m jupyter lab --ServerApp.root_dir="$(CURDIR)"
 
+.PHONY: readme
+readme:
+	cd "$(DOCS_DIR)/images" && $(RUN) python make_readme_images.py
+
 .PHONY: test
 test:
 	$(RUN) pytest $(PYTEST_OPTS) $(TEST_ARGS)
@@ -155,7 +169,7 @@ coverage:
 
 .PHONY: note-test
 note-test:
-	$(RUN) pytest --verbose tests/test_all_notebooks.py
+	$(RUN) pytest --verbose -n $(NOTE_JOBS) tests/test_all_notebooks.py
 
 .PHONY: physverify
 physverify:
@@ -171,6 +185,16 @@ wheel-test-%:
 .PHONY: dist-check
 dist-check:
 	$(RUN) twine check --strict dist/*
+
+.PHONY: black
+black:
+	$(RUN) black $(BLACK_TARGETS)
+
+LINTS           := ruff-check black-check pylint-check rst-check yaml-check $(EXTRA_LINTS)
+
+.PHONY: lint
+lint: $(LINTS)
+	@echo "✅ Lint checks complete"
 
 .PHONY: black-check
 black-check:
@@ -211,11 +235,16 @@ citation:
 citation-check:
 	$(RUN) python .github/scripts/update_citation.py --check
 
+# standard library only, so --no-project avoids building an environment
+.PHONY: release-check
+release-check:
+	@$(UV) run --no-project python .github/scripts/check_release.py
+
 # Release checks.  The environment and dist/ are built once, then every check in
 # RCHECKS runs in parallel.  Each writes to $(RCHECK_LOGS)/<check>.log, which is
 # shown only on failure.  All checks run even if some fail.  To rerun one, use
 # `make <check>`.
-ALL_RCHECKS     := ruff-check black-check pylint-check rst-check yaml-check \
+ALL_RCHECKS     := release-check $(LINTS) \
                    manifest-check pyroma-check dist-check \
                    coverage note-test wheel-test-$(PY_OLDEST) wheel-test-$(PY_VERSION) \
                    html-check lite-check $(if $(wildcard $(PHYSVERIFY_TESTS)),physverify) \
