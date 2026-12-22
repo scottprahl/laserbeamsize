@@ -19,6 +19,7 @@ Changelog
 * add crop=True to two README examples to match the images shown
 * write the changelog as valid GitHub Markdown, so that it can be pasted into a release
 * add ``make update-notebooks``, which re-executes the notebooks and saves their outputs
+* test on Linux for each push, and on Linux, macOS, and Windows before a release, with the same workflow files as other packages
 
 2.6.0 (2026-12-13)
 ------------------

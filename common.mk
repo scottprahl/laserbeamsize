@@ -48,6 +48,11 @@ PYTEST_OPTS     ?=
 PHYSVERIFY_TESTS := tests/test_physverify.py
 TEST_ARGS       ?= tests --ignore=tests/test_all_notebooks.py --ignore=$(PHYSVERIFY_TESTS)
 WHEEL_TEST_DEPS ?= pytest
+# repeat the tests with each of these environment settings, for a package with a
+# choice of backends.  To run just one: make test TEST_ENVS=NAME=1
+TEST_ENVS       ?=
+# environment setting for the coverage target only
+COVERAGE_ENV    ?=
 # notebooks to test at once; 0 runs them one at a time, for notebooks that share files
 NOTE_JOBS       ?= 4
 # notebooks for update-notebooks: all but those in .testignore, which may need
@@ -57,7 +62,7 @@ NOTEBOOKS       ?= $(filter-out $(wildcard $(TESTIGNORE) $(addprefix $(DOCS_DIR)
                    $(wildcard $(DOCS_DIR)/*.ipynb))
 # seconds allowed for each cell, the same as in test_all_notebooks.py
 NB_TIMEOUT      ?= 600
-# lowest coverage that rcheck accepts; empty means use fail_under in pyproject.toml
+# lowest coverage that is accepted; empty means use fail_under in pyproject.toml
 COVERAGE_MIN    ?=
 # pytest options for the coverage target only
 COVERAGE_OPTS   ?=
@@ -167,14 +172,21 @@ lab:
 readme:
 	cd "$(DOCS_DIR)/images" && $(RUN) python make_readme_images.py
 
+# run a command once, or once for each setting in TEST_ENVS
+each_env = @set -e; for setting in $(or $(TEST_ENVS),""); do \
+	    echo "$$setting $(1)"; env $$setting $(1); done
+
 .PHONY: test
 test:
-	$(RUN) pytest $(PYTEST_OPTS) $(TEST_ARGS)
+	$(call each_env,$(RUN) pytest $(PYTEST_OPTS) $(TEST_ARGS))
 
 .PHONY: coverage
 coverage:
-	$(RUN) pytest $(PYTEST_OPTS) $(COVERAGE_OPTS) $(TEST_ARGS) \
-	    --cov --cov-report=term --cov-report=html
+	@$(RM) .coverage
+	$(call each_env,$(COVERAGE_ENV) $(RUN) pytest $(PYTEST_OPTS) $(COVERAGE_OPTS) $(TEST_ARGS) \
+	    --cov --cov-append --cov-report= --cov-fail-under=0)
+	@$(RUN) coverage html --fail-under=0
+	$(RUN) coverage report $(addprefix --fail-under=,$(COVERAGE_MIN))
 	@echo "HTML report in htmlcov/index.html"
 
 .PHONY: note-test
@@ -198,12 +210,12 @@ update-notebooks:
 physverify:
 	@test -f "$(PHYSVERIFY_TESTS)" || { echo "❌ $(PACKAGE) has no $(PHYSVERIFY_TESTS)"; exit 1; }
 	$(RUN) physverify scan $(PACKAGE)
-	$(RUN) pytest $(PYTEST_OPTS) --verbose $(PHYSVERIFY_TESTS)
+	$(call each_env,$(RUN) pytest $(PYTEST_OPTS) --verbose $(PHYSVERIFY_TESTS))
 
 # test the built wheel, not the source tree, with the newest dependencies
 wheel-test-%:
-	$(UV) run --isolated --no-project --python $* --with "$$(ls dist/*.whl)" $(addprefix --with ,$(WHEEL_TEST_DEPS)) \
-	    pytest $(TEST_ARGS)
+	$(call each_env,$(UV) run --isolated --no-project --python $* --with $$(ls dist/*.whl) \
+	    $(addprefix --with ,$(WHEEL_TEST_DEPS)) pytest $(TEST_ARGS))
 
 .PHONY: dist-check
 dist-check:
@@ -292,7 +304,6 @@ endif
 	@$(MAKE) dist
 	@echo "==> Running checks, $(JOBS) at a time"
 	@UV_NO_SYNC=1 $(MAKE) --no-print-directory -k -j$(JOBS) $(addprefix rcheck-,$(RCHECKS)) \
-	    PYTEST_OPTS="$(PYTEST_OPTS) $(addprefix --cov-fail-under=,$(COVERAGE_MIN))" \
 	    || { echo "❌ Release checks failed"; exit 1; }
 	@echo "✅ Release checks complete"
 
@@ -338,7 +349,7 @@ endif
 .PHONY: lite-check
 lite-check: lite-build
 	test -f "$(OUT_DIR)/lab/index.html"
-	test -n "$$(find "$(OUT_DIR)" -name '$(PACKAGE)-*.whl')"
+	test -n "$$(find "$(OUT_DIR)" -iname '$(PACKAGE)-*.whl')"
 	for f in "$(STAGE_DIR)"/*.ipynb; do test -f "$(OUT_DIR)/files/$$(basename "$$f")" || exit 1; done
 
 .PHONY: lite-serve

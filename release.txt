@@ -22,8 +22,10 @@ Releasing a new version (X.Y.Z)
   git commit -m 'release X.Y.Z' laserbeamsize/__init__.py CITATION.cff README.rst CHANGELOG.rst
   git push
 
-# 6. make sure that nothing is left uncommitted and that the tests pass on github
+# 6. make sure that nothing is left uncommitted, then test on linux, macos, and
+#    windows and wait until everything passes
   git status
+  gh workflow run test.yaml
   open https://github.com/scottprahl/laserbeamsize/actions
 
 # 7. if today is not the date in CHANGELOG.rst, change the date there by hand and
