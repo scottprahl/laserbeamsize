@@ -1,24 +1,24 @@
 {
   "laserbeamsize": {
     "releases": {
-      "2.6.0": [
+      "2.6.1": [
         {
           "comment_text": "",
           "digests": {
-            "md5": "b3baaf68aa90540f926ef3305e821f34",
-            "sha256": "a36e7d3056e6a02f1553aa7e5e8b53de530a0dace0d9aee4afab31aa8694af14"
+            "md5": "bfb776e8e33614ae198c6d65d6a2686c",
+            "sha256": "8efb8d7524f750e10243533353007edd317154793507d213b1d2e103ed8f3629"
           },
           "downloads": -1,
-          "filename": "laserbeamsize-2.6.0-py3-none-any.whl",
+          "filename": "laserbeamsize-2.6.1-py3-none-any.whl",
           "has_sig": false,
-          "md5_digest": "b3baaf68aa90540f926ef3305e821f34",
+          "md5_digest": "bfb776e8e33614ae198c6d65d6a2686c",
           "packagetype": "bdist_wheel",
           "python_version": "py3",
           "requires_python": ">=3.11",
-          "size": 44375,
-          "upload_time": "2026-12-13T19:45:44.265018Z",
-          "upload_time_iso_8601": "2026-12-13T19:45:44.265018Z",
-          "url": "./laserbeamsize-2.6.0-py3-none-any.whl",
+          "size": 44407,
+          "upload_time": "2026-12-24T02:54:30.048699Z",
+          "upload_time_iso_8601": "2026-12-24T02:54:30.048699Z",
+          "url": "./laserbeamsize-2.6.1-py3-none-any.whl",
           "yanked": false,
           "yanked_reason": null
         }
