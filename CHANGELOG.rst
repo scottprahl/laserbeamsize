@@ -1,7 +1,7 @@
 Changelog
 =========
 
-2.6.1 (unreleased)
+2.6.1 (2026-12-23)
 ------------------
 * move the Makefile targets shared with other packages to ``common.mk``
 * add ``make citation`` and ``make citation-check``, and remove the citation workflow, so that a tagged release contains its own citation
@@ -20,6 +20,7 @@ Changelog
 * write the changelog as valid GitHub Markdown, so that it can be pasted into a release
 * add ``make update-notebooks``, which re-executes the notebooks and saves their outputs
 * test on Linux for each push, and on Linux, macOS, and Windows before a release, with the same workflow files as other packages
+* read the images used in the notebooks from ``docs/images`` in ``make note-test``, so that a slow connection to GitHub cannot fail the tests
 
 2.6.0 (2026-12-13)
 ------------------
