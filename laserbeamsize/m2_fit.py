@@ -273,20 +273,20 @@ def basic_beam_fit(
     return params, errors
 
 
-def max_index_in_focal_zone(z: npt.NDArray[np.floating], zone: npt.NDArray[np.floating]) -> int | None:
+def max_index_in_focal_zone(z: npt.NDArray[np.floating], zone: npt.NDArray[np.integer]) -> int | None:
     """Return index farthest from focus in inner zone."""
-    focal = np.where(zone == 1)[0]
+    focal = np.flatnonzero(zone == 1)
     if len(focal) == 0:
         return None
-    return focal[np.argmax(z[focal])]
+    return int(focal[np.argmax(z[focal])])
 
 
-def min_index_in_outer_zone(z: npt.NDArray[np.floating], zone: npt.NDArray[np.floating]) -> int | None:
+def min_index_in_outer_zone(z: npt.NDArray[np.floating], zone: npt.NDArray[np.integer]) -> int | None:
     """Return index of measurement closest to focus in outer zone."""
-    outer = np.where(zone == 2)[0]
+    outer = np.flatnonzero(zone == 2)
     if len(outer) == 0:
         return None
-    return outer[np.argmin(z[outer])]
+    return int(outer[np.argmin(z[outer])])
 
 
 def M2_fit(
@@ -364,7 +364,7 @@ def M2_fit(
     zR = params[4]
 
     # identify zones (0=unused, 1=focal region, 2=outer region)
-    zone = np.zeros_like(z)
+    zone = np.zeros_like(z, dtype=int)
     for i, zz in enumerate(z):
         if abs(zz - estimated_z0) <= 1.01 * zR:
             zone[i] = 1
@@ -411,7 +411,7 @@ def M2_fit(
         zone[idx] = 0
 
     # now find beam parameters with 50% focal and 50% outer zone values
-    used = zone != 0
+    used = np.not_equal(zone, 0)
     dd = d[used]
     zz = z[used]
     params, errors = basic_beam_fit(zz, dd, lambda0, z0=fixed_z0, d0=d0, relative=relative)

@@ -209,8 +209,8 @@ def test_zone_index_helpers_select_expected_measurements():
 
     assert max_index_in_focal_zone(z, zone) == 0
     assert min_index_in_outer_zone(z, zone) == 3
-    assert max_index_in_focal_zone(z, np.zeros(4)) is None
-    assert min_index_in_outer_zone(z, np.zeros(4)) is None
+    assert max_index_in_focal_zone(z, np.zeros(4, dtype=int)) is None
+    assert min_index_in_outer_zone(z, np.zeros(4, dtype=int)) is None
 
 
 def _strict_zone_data(n_focal, n_outer):

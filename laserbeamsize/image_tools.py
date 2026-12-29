@@ -31,7 +31,7 @@ __all__ = (
 NOISE_TYPES = ("poisson", "gaussian", "normal", "flat", "uniform", "constant")
 
 
-def line(r0: int, c0: int, r1: int, c1: int) -> tuple[npt.NDArray[np.floating], npt.NDArray[np.floating]]:
+def line(r0: int, c0: int, r1: int, c1: int) -> tuple[npt.NDArray[np.integer], npt.NDArray[np.integer]]:
     """
     Returns coordinates of line between two points.
 
