@@ -2,8 +2,8 @@
    :target: https://github.com/scottprahl/laserbeamsize/actions/workflows/test.yaml
    :alt: Testing
 
-.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/laserbeamsize/badges/coverage.json
-   :target: https://github.com/scottprahl/laserbeamsize/actions/workflows/test.yaml
+.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/laserbeamsize/main/.github/coverage.json
+   :target: https://github.com/scottprahl/laserbeamsize/blob/main/.github/coverage.json
    :alt: Coverage
 
 .. |pypi-badge| image:: https://img.shields.io/pypi/v/laserbeamsize?color=4c1

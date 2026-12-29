@@ -1,6 +1,12 @@
 Changelog
 =========
 
+2.6.2 (unreleased)
+------------------
+* ``make realclean`` also removes ``.mypy_cache``
+* let ``make lite-deploy`` be turned off in packages that have a different website
+* do not wait for macOS on GitHub before publishing to PyPI, because ``make rcheck`` tests it
+
 2.6.1 (2026-12-23)
 ------------------
 * move the Makefile targets shared with other packages to ``common.mk``

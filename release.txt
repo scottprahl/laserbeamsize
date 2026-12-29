@@ -15,15 +15,15 @@ Releasing a new version (X.Y.Z)
 
 # 4. run all release checks, this also builds the JupyterLite site
 #    it stops if the version is not newer than every tag on github
-#    new files must be added to git first
+#    and updates the coverage badge.  new files must be added to git first
   make rcheck
 
 # 5. commit so that the tag contains the correct citation
-  git commit -m 'release X.Y.Z' laserbeamsize/__init__.py CITATION.cff README.rst CHANGELOG.rst
+  git commit -m 'release X.Y.Z' laserbeamsize/__init__.py CITATION.cff README.rst CHANGELOG.rst .github/coverage.json
   git push
 
-# 6. make sure that nothing is left uncommitted, then test on linux, macos, and
-#    windows and wait until everything passes
+# 6. make sure that nothing is left uncommitted, then test on github and wait
+#    until linux and windows pass.  don't wait for macos, rcheck tested it here
   git status
   gh workflow run test.yaml
   open https://github.com/scottprahl/laserbeamsize/actions
