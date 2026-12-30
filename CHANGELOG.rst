@@ -3,6 +3,7 @@ Changelog
 
 2.6.2 (unreleased)
 ------------------
+* add ``make notebook-check``, part of ``make lint``, to find text in notebooks that the documentation cannot show
 * fix italic text in the M² theory notebook that was shown as raw markup
 * ``make realclean`` also removes ``.mypy_cache``
 * let ``make lite-deploy`` be turned off in packages that have a different website
